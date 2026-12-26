@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pencilkeep: a 3D tabletop drawn on graph paper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A free 3D tabletop for roleplaying games that looks like you drew it in a notebook. Works with 5.5e rules, in your browser, with no account.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+@font-face{font-family:"Cabin Sketch";font-weight:700;font-display:swap;src:url(fonts/cabin-sketch-700.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand.woff2) format("woff2")}
+/* The same paper, ink and pencils as the tabletop. The page is one long notebook sheet on a cutting mat. */
+:root{color-scheme:light;--paper:#fbfaf4;--ink:#26262e;--soft:#55575f;--rule:#a9cbe4;--red:#c9362f;--blue:#285a9a;--yellow:#ffe27a;--mat:#336b84;
+--wob:255px 14px 225px 14px/14px 225px 14px 255px;--hand:"Patrick Hand","Segoe Print",cursive;--sketch:"Cabin Sketch","Patrick Hand",cursive;--line:32px;--edge:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:21px/var(--line) var(--hand);background:var(--mat) linear-gradient(#ffffff1f 1px,transparent 1px) 0 0/64px 64px;overflow-wrap:break-word}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--blue)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2{font-family:var(--sketch);font-weight:700;text-wrap:balance;margin:0}p{margin:0;text-wrap:pretty}
+
+.top{position:relative;min-height:min(86vh,820px);display:flex;align-items:center;background:var(--mat) url(docs/castle.webp) 72% 50%/cover;border-bottom:3px solid var(--ink)}
+.title{margin:48px var(--edge);max-width:470px;padding:30px 34px 32px;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);box-shadow:5px 7px 0 #0f283759}
+h1{font-size:clamp(44px,5.4vw,66px);line-height:.98}.title p{margin-top:16px;font-size:23px;line-height:30px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.go a{display:inline-block;padding:11px 24px;font-size:24px;line-height:30px;color:var(--ink);text-decoration:none;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob)}
+.go a.play{background:var(--yellow)}.go a:active{transform:translateY(2px)}
+@media(hover:hover){.go a:hover{box-shadow:3px 4px 0 var(--ink)}}
+.title .small{font-size:18px;line-height:25px;color:var(--soft);margin-top:18px}
+
+/* Holes, a red margin and ruled lines, like the notepad under the map */
+.sheet{--margin:clamp(30px,9vw,132px);position:relative;max-width:1240px;margin:0 auto;padding:96px var(--edge) 72px calc(var(--margin) + clamp(16px,4vw,56px));border:solid var(--ink);border-width:0 3px 3px;
+background:radial-gradient(circle at calc(var(--margin)*.42) 80px,#244e61 0 8px,var(--ink) 8px 9.500px,transparent 10px) 0 0/100% 288px,linear-gradient(90deg,transparent calc(var(--margin) - 2px),var(--red) calc(var(--margin) - 2px) var(--margin),transparent var(--margin)),repeating-linear-gradient(transparent 0 31px,#a9cbe48c 31px 32px),var(--paper)}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:32px clamp(28px,4vw,60px);align-items:center;margin-bottom:112px}
+.stop.flip{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.stop.flip .shot{order:-1}
+h2{font-size:clamp(32px,3.6vw,44px);line-height:1.05;margin-bottom:14px}
+/* Pictures are taped to the page */
+.shot{position:relative;margin:0;padding:9px;background:#fff;border:2px solid var(--ink);border-radius:3px 9px 4px 7px;box-shadow:4px 6px 0 #0f28372e;transform:rotate(var(--tilt,-.8deg))}
+.shot::before,.shot::after{content:"";position:absolute;width:92px;height:27px;top:-15px;background:#ffe27ad9;border:solid #26262e40;border-width:0 1px;transform:rotate(-5deg)}.shot::before{left:22px}.shot::after{right:22px;transform:rotate(4deg)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:clamp(28px,5vw,72px);align-items:center;margin-bottom:112px}.pair .shot{--tilt:1.4deg}.pair .shot::after{display:none}.pair .shot::before{left:calc(50% - 46px)}
+.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:32px clamp(28px,4vw,60px);margin-bottom:80px}.know h2{grid-column:1/-1;margin:0}
+.know b{display:block;font-weight:400;font-size:25px;color:var(--blue)}
+footer{font-size:18px;line-height:27px;color:var(--soft);margin-top:72px}footer p+p{margin-top:8px}
+@media(max-width:820px){.stop,.stop.flip,.pair{grid-template-columns:minmax(0,1fr);margin-bottom:88px}.stop.flip .shot{order:0}.pair .shot{max-width:250px}}
+@media(max-width:700px){:root{--margin:26px}
+.top{display:block;min-height:0;background:none}.top::before{content:"";display:block;height:58vw;background:url(docs/castle.webp) 82% 50%/cover;border-bottom:3px solid var(--ink)}
+.title{position:relative;margin:-34px 14px 40px;padding:24px 22px 26px;max-width:none}.go a{flex:1 1 auto;text-align:center}
+.sheet{padding:72px 18px 56px 44px;border-width:3px 0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>Pencilkeep</h1>
+    <p>A 3D tabletop for roleplaying games, drawn in pencil on graph paper. Works with 5.5e rules.</p>
+    <div class="go"><a class="play" href="play.html">Play now</a><a href="pencilkeep.zip" download>Download</a></div>
+    <p class="small">Free, with no account. For one screen for now: playing together online isn't ready yet.</p>
+  </div>
+</header>
+<main class="sheet">
+  <section class="stop">
+    <div><h2>Draw the place</h2><p>Paint grass, stone and water, then pull up walls and hills. Short on time? Ask for a dungeon, village or castle and one gets sketched for you. Walls that block your view sink out of the way.</p></div>
+    <figure class="shot"><img src="docs/battle.webp" width="1280" height="800" alt="A crypt drawn in pencil on graph paper, with heroes and goblins as paper cut-outs" loading="lazy"></figure>
+  </section>
+  <section class="stop flip">
+    <div><h2>Let it do the sums</h2><p>Drop a fireball and see who it catches, then roll every save at once. The table keeps track of movement, range, conditions and turns by the 5.5e rules. It gives advice, and you have the last word.</p></div>
+    <figure class="shot" style="--tilt:.7deg"><img src="docs/rules.webp" width="1280" height="800" alt="A 20-foot sphere in red pencil over five minis, with the save and damage to roll beside it" loading="lazy"></figure>
+  </section>
+  <section class="stop">
+    <div><h2>Walk off the map</h2><p>Every battle map can belong to a place in a bigger world. Plan a journey across the hexes, count the days, and take the party inside when they arrive.</p></div>
+    <figure class="shot"><img src="docs/world.webp" width="1280" height="800" alt="A hex map with forests, mountains, sea, roads and towns" loading="lazy"></figure>
+  </section>
+  <section class="stop flip">
+    <div><h2>Make your own bits</h2><p>Stack paper boxes, cones and tubes into a statue, a bed or whatever the story needs. Draw a mini in coloured pencil and it's cut out and stood on a base.</p></div>
+    <figure class="shot" style="--tilt:.9deg"><img src="docs/props.webp" width="832" height="520" alt="The prop builder, with a statue made from paper shapes beside a knight" loading="lazy"></figure>
+  </section>
+  <section class="pair">
+    <div><h2>Fits in your pocket</h2><p>On a phone the tools move to the bottom, within reach of your thumb. Drag to slide the map, pinch to zoom and twist to turn it.</p></div>
+    <figure class="shot"><img src="docs/phone.webp" width="585" height="1170" alt="The table on a phone, with its tools along the bottom" loading="lazy"></figure>
+  </section>
+  <section class="know">
+    <h2>Before you play</h2>
+    <p><b>Where does my game go?</b> It saves in your own browser. Save it to a file for a backup, or to carry on using another computer.</p>
+    <p><b>Do I need the internet?</b> Not with the download. Unzip it and double-click play.html.</p>
+    <p><b>Can my friends join?</b> Around one screen, or by sharing yours on a call. Joining from their own computers is planned.</p>
+  </section>
+  <div class="go"><a class="play" href="play.html">Play now</a><a href="pencilkeep.zip" download>Download</a></div>
+  <footer>
+    <p>Open source under the MIT license. An unofficial project, not affiliated with Wizards of the Coast.</p>
+    <p>This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/legalcode">Creative Commons Attribution 4.0 International License</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

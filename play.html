@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pencilkeep</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="description" content="A 3D tabletop for roleplaying games, drawn in pencil on graph paper. Works with 5.5e rules.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Bundled so the table works offline. Licences are beside the files in fonts/. */
+@font-face{font-family:"Cabin Sketch";font-weight:700;font-display:swap;src:url(fonts/cabin-sketch-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-vietnamese.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style>
+/* One fixed palette in both themes: white paper, graphite and coloured pencils on a blue cutting mat. */
+:root{color-scheme:light;--paper:#fbfaf4;--ink:#26262e;--soft:#5b5d69;--rule:#a9cbe4;--red:#c9362f;--blue:#2f68b0;--yellow:#ffe27a;--mat:#336b84;
+--wob:255px 14px 225px 14px/14px 225px 14px 255px;--hand:"Patrick Hand","Comic Neue","Segoe Print",cursive;--sketch:"Cabin Sketch","Patrick Hand",cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mat);color:var(--ink);font:17px/1.35 var(--hand);overflow:hidden;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--paper);border:2px solid var(--ink);border-radius:var(--wob);min-height:40px;padding:4px 12px;cursor:pointer}
+@media(hover:hover){button:hover{background:#eef5fb}}button,.note{touch-action:manipulation;-webkit-tap-highlight-color:transparent}nav,.bar,.row,.tabs,#chips,#view{-webkit-user-select:none;user-select:none}button:active{transform:translateY(1px)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--yellow)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{background:transparent;border:0;border-bottom:2px solid var(--soft);border-radius:0;padding:4px 2px;font-size:17px;width:100%;min-height:36px}
+label{color:var(--soft);font-size:15px}
+.note{background:var(--paper);border:2px solid var(--ink);border-radius:var(--wob);box-shadow:3px 4px 0 rgba(15,40,55,.35)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#gl.grab{cursor:grab}#gl.grabbing{cursor:grabbing}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="The tabletop. Use the toolbar to choose what dragging does; arrow keys move the selected mini."></canvas>
+<div id="tags" aria-hidden="true"></div>
+<style>
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-size:15px;line-height:1.1;padding:1px 7px 2px;background:rgba(251,250,244,.9);border:1.5px solid var(--ink);border-radius:var(--wob)}
+.tag.on{background:var(--yellow)}.tag.out{color:var(--red);text-decoration:line-through}
+.tag i{display:block;height:4px;margin-top:2px;border:1px solid var(--ink);font-style:normal}
+.tag i b{display:block;height:100%;background:var(--red)}
+.tag small{display:block;font-size:13px;color:var(--blue)}
+.tag .blood{color:var(--red)}.tag.dist.bad{background:var(--red)}
+.tag.peer{color:#fff;border-color:#fff}
+.tag.dist{background:var(--ink);color:#fff;font-size:17px;z-index:2}
+</style>
+
+<claude-header class="top">
+  <h1 class="note"><button id="where" aria-haspopup="dialog" title="All maps (L)">Pencilkeep</button></h1>
+  <button id="atlas" class="note" title="Switch between the battle map and the world map (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.500 4.300v8.600L12 20.200l-7.500-4.300V7.300zM12 8v4l3 2"/></svg><span id="atlasT">World map</span></button>
+  <div class="note bar">
+    <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10q6 0 6 5t-6 5h-3"/></svg></button>
+    <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10q-6 0-6 5t6 5h3"/></svg></button>
+    <button id="sheets" aria-haspopup="dialog">Sheet</button>
+    <button id="who" title="Switch between what the game master sees and what players see">GM view</button>
+    <button id="book" aria-expanded="true" title="Turn order, journal and rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v18H7zM4 7h5M4 12h5M4 17h5M12 8h4M12 12h4"/></svg><span>Notebook</span></button>
+    <button id="more" aria-haspopup="dialog" aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+  </div>
+</claude-header>
+<style>
+.top{position:fixed;left:12px;right:12px;top:10px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;pointer-events:none;--claude-background:#fbfaf4;--claude-color:#26262e}
+.top>*{pointer-events:auto}
+h1{font:700 24px/1 var(--sketch);margin:0;padding:11px 16px;margin-right:auto;max-width:min(420px,calc(100vw - 150px))}#where{font:inherit;border:0;background:none;padding:0 22px 0 0;min-height:24px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;line-height:1.15;display:block}#where::after{content:"";position:absolute;right:3px;top:7px;width:8px;height:8px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.maps{list-style:none;margin:10px 0;padding:0}.maps li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1.5px dashed var(--soft)}.maps li>div:first-child{flex:1 1 170px}.maps b,.maps input{font:700 19px/1.2 var(--sketch)}.maps small{display:block;color:var(--soft);font-size:15px}.lead button:first-child{background:var(--yellow)}
+.bar{display:flex;gap:4px;padding:4px}.bar button{border-color:transparent;padding:4px 10px;white-space:nowrap}.bar button[aria-expanded=true]{border-color:var(--ink)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+</style>
+
+<nav id="tools" class="note" aria-label="Tools"></nav>
+<nav id="wtools" class="note" aria-label="World map tools"></nav>
+<div id="opts" class="note" aria-live="polite"></div>
+<style>
+:is(#tools,#wtools){position:fixed;left:12px;top:var(--top,74px);display:grid;gap:3px;padding:5px}
+:is(#tools,#wtools) button{display:grid;justify-items:center;width:62px;height:52px;padding:3px 0;font-size:14px;line-height:1.1;border-color:transparent}
+:is(#tools,#wtools) button[aria-pressed=true]{border-color:var(--ink)}
+:is(#tools,#wtools){max-height:calc(100vh - var(--top,74px) - 84px);overflow-y:auto}
+.sides{display:grid;grid-template:". f ." auto "l m r" auto ". n ." auto/auto auto auto;gap:5px;justify-content:start;align-items:center;text-align:center}.sides button{padding:3px 9px}.sides span{color:var(--soft)}
+#opts{position:fixed;left:98px;top:var(--top,74px);max-width:min(330px,calc(100vw - 460px));padding:9px 12px;display:grid;gap:8px;max-height:calc(100vh - 260px);overflow:auto}
+#opts p{margin:0;color:var(--soft);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row button{min-width:44px;min-height:42px;padding:3px 9px}
+.sw{width:24px;height:24px;border-radius:50% 46% 52% 48%;border:2px solid var(--ink);display:inline-block;vertical-align:middle}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.minis button{padding:3px 1px;height:88px;display:grid;justify-items:center;align-content:space-between;font-size:13px;line-height:1.05;overflow:hidden}
+.minis canvas{height:54px;width:auto;mix-blend-mode:multiply}
+</style>
+
+<section id="site" class="note" hidden aria-label="Chosen hex"></section>
+<section id="card" class="note" hidden aria-label="Selected mini"></section>
+<style>
+body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is(#wtools,#tabW,.wt){display:none!important}
+#atlas{min-height:44px;background:var(--yellow);padding:4px 14px}#opts .big{color:var(--ink);font-size:18px}.f3.boat{grid-template-columns:1fr 70px;align-items:center}
+#site{position:fixed;left:98px;bottom:88px;width:336px;max-height:37vh;overflow:auto;padding:10px 14px 12px;display:grid;gap:7px}#site h2{font:700 21px/1.1 var(--sketch);margin:0}#site h2 input{font:inherit}#site p{margin:0;color:var(--soft);font-size:16px}
+#site textarea{border:2px solid var(--soft);font-size:16px;line-height:1.3;resize:vertical}body.world #opts{max-height:calc(66vh - 190px)}
+#jot{display:flex;gap:6px}#trail li{padding:5px 0;border-bottom:1.5px dashed var(--soft);display:grid;grid-template-columns:62px 1fr;gap:6px;font-size:16px;line-height:1.25}#trail li:only-child:not(:has(b)){display:block}#trail b{font-weight:400;color:var(--blue)}
+#card{position:fixed;left:98px;bottom:88px;width:336px;padding:10px 14px 12px;display:grid;gap:8px;background:repeating-linear-gradient(var(--paper) 0 27px,var(--rule) 27px 28px)}
+#card h2{margin:0;display:flex;gap:8px;align-items:center}#card h2 input{font:700 21px var(--sketch);border:0}
+#card .f{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#card .hp input{width:64px}#card .hp button{flex:1}
+#card{max-height:56vh;overflow:auto}#card .tabs{display:flex;gap:4px}#card .tabs button{flex:1 1 auto;padding:2px 5px;font-size:16px}#card>button{text-align:left}
+#card .six{grid-template-columns:repeat(6,1fr)}#card label{background:var(--paper)}#f-c{width:44px;flex:none}
+#card .cond button{font-size:15px;min-height:36px;padding:1px 8px}.abil{display:grid;grid-template-columns:62px 1fr 1fr;gap:5px;align-items:center}.abil button{min-height:36px}
+#card textarea{font-size:16px;line-height:1.3;border:2px solid var(--soft);background:var(--paper);resize:vertical;white-space:pre;overflow-x:auto}
+.f3{display:grid;grid-template-columns:62px 52px 1fr;gap:8px}
+</style>
+
+<aside id="panel" class="note" aria-label="Notebook">
+  <div role="tablist" class="tabs"><button role="tab" id="tabT" aria-selected="true" aria-controls="turns">Turn order</button><button role="tab" id="tabW" aria-selected="false" aria-controls="trek">Journal</button><button role="tab" id="tabR" aria-selected="false" aria-controls="rolls">Rolls</button></div>
+  <div id="turns" role="tabpanel" aria-labelledby="tabT">
+    <div class="row"><button id="next">Next turn</button><button id="rollInit" title="Roll a d20 for every mini">Roll all</button><span id="round"></span></div>
+    <ol id="order"></ol>
+  </div>
+  <div id="trek" role="tabpanel" aria-labelledby="tabW" hidden>
+    <form id="jot"><input id="jotin" maxlength="400" placeholder="Write a line for today" aria-label="Journal line" autocomplete="off"><button>Add</button></form>
+    <ol id="trail"></ol>
+  </div>
+  <div id="rolls" role="tabpanel" aria-labelledby="tabR" hidden>
+    <label for="nick">Your name on rolls</label><input id="nick" maxlength="24" placeholder="Player" autocomplete="off">
+    <ol id="log"></ol>
+  </div>
+  <p id="status" role="status"></p>
+</aside>
+<style>
+#panel{position:fixed;right:12px;top:var(--top,74px);width:252px;max-height:calc(100vh - 170px);display:flex;flex-direction:column;padding:10px 12px 8px 34px;background:linear-gradient(90deg,transparent 25px,var(--red) 25px 26px,transparent 26px),repeating-linear-gradient(var(--paper) 0 27px,var(--rule) 27px 28px)}
+#panel>div{min-height:0;display:flex;flex-direction:column}#panel>div.tabs{flex:none;flex-direction:row;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:2px 6px}
+#panel ol{list-style:none;margin:8px 0 0;padding:0;overflow:auto}
+#order button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;border-color:transparent;background:transparent;padding:2px 6px}
+#order button[aria-current=true]{border-color:var(--ink);background:var(--yellow)}
+#order b{width:26px;text-align:right;font-weight:400;color:var(--blue)}#order span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#order em{font-style:normal;color:var(--soft)}
+#log li{padding:5px 0;border-bottom:1.5px dashed var(--soft);display:grid;grid-template-columns:1fr auto;gap:0 8px}
+#log strong{font:700 25px/1 var(--sketch);grid-row:span 2;align-self:center}#log small{color:var(--soft);font-size:14px;order:3}
+.wide{grid-column:1/-1;order:4}#log .row button{min-height:36px;padding:1px 9px}#log span{overflow-wrap:anywhere}.srd{font-size:14px;color:var(--soft);line-height:1.3}
+#status{margin:8px 0 0;font-size:14px;color:var(--soft)}
+</style>
+
+<div id="chips"></div>
+<button id="diceb" class="note" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5.500v9L12 22l-9-5.500v-9zM12 7l5 8H7zM12 2v5M3 7.500L7 15M21 7.500L17 15M12 22v-7"/></svg>Dice</button>
+<form id="dice" class="note" aria-label="Dice">
+  <div class="row" id="dbtn"></div>
+  <div class="ex"><input id="expr" aria-label="Dice to roll" placeholder="2d6+3" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Roll</button></div>
+</form>
+<output id="total" hidden></output>
+<div id="view" class="note" role="group" aria-label="Camera">
+  <button data-v="l" aria-label="Turn left" title="Turn left (Q)"><svg viewBox="0 0 24 24"><path d="M4 8q8-8 15 1t-6 11M4 3v6h6"/></svg></button><button data-v="r" aria-label="Turn right" title="Turn right (E)"><svg viewBox="0 0 24 24"><path d="M20 8q-8-8-15 1t6 11M20 3v6h-6"/></svg></button><button data-v="t" id="topv" title="Look straight down (T)">Top</button><button data-v="c" id="cutb" title="Lower the walls between you and a room (C)">Cutaway</button><button data-v="+" aria-label="Zoom in">+</button><button data-v="-" aria-label="Zoom out">−</button>
+</div>
+<style>
+#dice{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:7px 12px;max-width:calc(100vw - 24px)}
+#dice .row{flex-wrap:nowrap;overflow-x:auto}#dbtn button{flex:none;min-width:44px;padding:3px 7px}
+.ex{display:flex;gap:6px;width:176px;flex:none}
+#total{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) rotate(-3deg);text-align:center;font:700 84px/1 var(--sketch);background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob);padding:12px 34px 14px;pointer-events:none;box-shadow:4px 6px 0 rgba(15,40,55,.35)}
+#total small{display:block;font:19px/1.2 var(--hand);max-width:300px}#total.crit{color:var(--blue)}#total.fumble{color:var(--red)}
+#view{position:fixed;right:12px;bottom:12px;display:flex;padding:4px}#view button{border-color:transparent;min-width:42px;padding:4px 8px;font-size:18px;display:grid;place-items:center}
+#view button[aria-pressed=true]{border-color:var(--ink)}
+dialog{color:var(--ink);padding:20px 24px;max-width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(20,50,65,.55)}
+dialog h2{font:700 28px/1.1 var(--sketch);margin:0 0 8px}dialog p{margin:8px 0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:16px}.keys dt{color:var(--blue)}.keys dd{margin:0}
+#pad{display:block;width:240px;height:300px;touch-action:none;border:2px solid var(--ink);cursor:crosshair;background:linear-gradient(var(--rule) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--rule) 1px,transparent 1px) 0 0/20px 20px,#fff}
+.draw{display:flex;flex-wrap:wrap;gap:16px}.draw>div{flex:1 1 200px;display:grid;gap:10px;align-content:start}
+dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-template:"v c" auto "n c" 1fr/minmax(0,1fr) minmax(0,1fr);gap:10px 20px}.shop p{color:var(--soft);font-size:15px;line-height:1.25;margin:0}
+.bench,.done{display:grid;gap:7px;align-content:start}.bench{grid-area:v}.done{grid-area:n}.ctl{grid-area:c;display:grid;gap:12px;align-content:start}.ctl span{color:var(--soft)}
+#shop{display:block;width:100%;height:clamp(230px,44vh,380px);border:2px solid var(--ink);touch-action:none;cursor:grab}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px}.step{display:grid;grid-template-columns:1fr 42px 28px 42px;align-items:center;gap:3px;text-align:center}.step span{text-align:left}.step button{padding:0}
+#cover{position:fixed;inset:0;display:grid;place-items:center;background:var(--mat);color:#fff;font:700 28px var(--sketch);text-align:center;padding:24px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:8px 16px;max-width:calc(100vw - 32px)}
+@media(max-width:1380px){#dice{left:12px;transform:none}}@media(max-width:1080px){#view{bottom:78px}}
+@media(max-width:900px){#dice{right:12px;flex-wrap:wrap}#dice .ex{flex:1}#view{bottom:78px}:is(#card,#site){bottom:80px}#opts{max-width:min(330px,calc(100vw - 112px))}}
+#chips,#diceb,#more{display:none}:is(#atlas,#book) svg{display:none}
+/* Phones. body.mob is set by script for narrow screens and for phones held sideways. */
+.mob{--dock:66px;--kb:0px}
+.mob .shop{grid-template:"v" "c" "n"/minmax(0,1fr)}.mob .bench{position:sticky;top:-18px;z-index:1;background:var(--paper);padding-bottom:6px}.mob #shop{height:32vh}.mob .bench p{font-size:14px}
+.mob .top{top:6px;left:6px;right:6px;gap:6px;--claude-height:36px}.mob h1{flex:1 1 0;min-width:96px;max-width:none;font-size:19px;padding:12px 12px 11px;margin:0}.mob #where::after{top:5px}
+.mob :is(#redo,#sheets,#who,#atlas span,#book span){display:none}.mob :is(#atlas,#book) svg{display:block}.mob #atlas{width:48px;padding:0;display:grid;place-items:center;min-height:46px}
+.mob .bar{padding:1px;gap:0}.mob .bar button{width:44px;min-height:42px;padding:0;display:grid;place-items:center}.mob #more{display:grid}
+.mob :is(#tools,#wtools){top:auto;left:6px;right:70px;bottom:6px;height:58px;max-height:none;display:flex;gap:1px;padding:3px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,.35))}
+.mob :is(#tools,#wtools)::-webkit-scrollbar{display:none}.mob :is(#tools,#wtools) button{flex:none;width:58px;height:48px;padding:2px 0;font-size:13px}
+.mob #diceb{position:fixed;right:6px;bottom:6px;width:58px;height:58px;padding:4px 0;display:grid;justify-items:center;align-content:center;font-size:13px;line-height:1.1}.mob #diceb[aria-expanded=true]{background:var(--yellow)}
+.mob #chips{position:fixed;left:6px;right:6px;bottom:calc(var(--dock) + 4px);display:flex;gap:6px;pointer-events:none;z-index:4}
+.mob #chips button{pointer-events:auto;min-height:40px;padding:3px 30px 3px 13px;position:relative;max-width:calc(100vw - 84px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}.mob #chips button::after{content:"";position:absolute;right:12px;top:18px;width:7px;height:7px;border:solid var(--ink);border-width:2.5px 0 0 2.5px;transform:rotate(45deg)}
+.mob #chips button[aria-expanded=true]{background:var(--yellow)}.mob #chips button[aria-expanded=true]::after{top:12px;transform:rotate(225deg)}
+.mob :is(#opts,#card,#site,#dice,#panel){display:none;position:fixed;left:6px;right:6px;top:auto;bottom:calc(var(--dock) + 50px);width:auto;max-width:none;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain;transform:none;z-index:3}
+@supports(height:1dvh){.mob :is(#opts,#card,#site,#dice,#panel){max-height:min(46dvh,420px)}}
+.mob[data-sheet=opts] #opts,.mob[data-sheet=pick] :is(#card,#site){display:grid}.mob[data-sheet=dice] #dice{display:grid;gap:8px}.mob[data-sheet=book] #panel{display:flex}
+.mob.world #opts{max-height:min(46vh,420px)}.mob .sides{display:flex;flex-wrap:wrap}.mob .sides span{display:none}.mob .row button{min-height:44px}.mob :is(#card .cond,.abil,#log .row) button{min-height:42px;font-size:16px;padding:2px 11px}
+.mob #dice .row{flex-wrap:wrap;overflow:visible}.mob #dbtn button{flex:1 1 60px;min-height:46px}.mob .ex{width:auto}.mob #order button{min-height:44px}
+.mob #view{right:6px;bottom:calc(var(--dock) + 52px);display:grid;padding:2px}.mob #view button{min-width:46px;min-height:44px;font-size:15px;padding:2px 5px}.mob #view :is([data-v=l],[data-v="+"],[data-v="-"]){display:none}.mob[data-sheet]:not([data-sheet=""]) #view{display:none}
+.mob .tag{font-size:13px}.mob .tag.dist{font-size:17px}.mob #total{font-size:58px;padding:9px 24px 11px;top:27%}.mob #total small{font-size:17px;width:max-content;max-width:74vw}
+.mob #toast{bottom:auto;top:calc(var(--top,60px) + 2px);width:max-content;z-index:6}
+.mob dialog,dialog.mobd{max-width:none}.mob dialog{width:calc(100vw - 12px);max-height:86vh;margin:auto 6px calc(6px + var(--kb));padding:16px 16px 14px}.more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more button{min-height:48px}
+.mob .keys{display:none}.mob h2[style]{display:none}
+.mob.typing :is(#tools,#wtools,#diceb,#chips,#view){display:none!important}.mob.typing :is(#opts,#card,#site,#dice,#panel){bottom:calc(var(--kb) + 6px);max-height:calc(100vh - var(--kb) - 70px)}
+@media(max-height:500px){ /* sideways: the sheet opens on the right half */
+ .mob :is(#opts,#card,#site,#dice,#panel),.mob.world #opts{left:auto;width:min(380px,52vw);max-height:calc(100vh - var(--dock) - var(--top,60px) - 6px);bottom:calc(var(--dock) + 4px)}.mob #chips{right:auto;max-width:46vw}.mob #view{right:auto;left:6px;bottom:auto;top:var(--top,60px)}
+ .mob h1{max-width:340px;margin-right:auto}.mob dialog{width:min(620px,calc(100vw - 12px));margin:auto;max-height:94vh}.mob #total{top:44%;left:30%}.more{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+<dialog id="dlg" class="note"></dialog>
+<div id="toast" class="note" role="status" hidden></div>
+<div id="cover"><div><img src="icon.svg" alt="" width="96" height="96"><br>Pencilkeep</div></div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="props.js"></script>
+<script src="rules.js"></script>
+<script src="maps.js"></script>
+<script src="world.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

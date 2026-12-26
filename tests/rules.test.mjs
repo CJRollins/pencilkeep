@@ -1,0 +1,41 @@
+// Rules, stats and map drawing, checked without a browser.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { ROOT } from '../tools/browser.mjs';
+
+const code = ['art.js', 'props.js', 'rules.js', 'maps.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace("'use strict';", '')).join('\n');
+const T = vm.runInNewContext(`${code}\n({ FIGS, parseAttacks, damageExpr, damageType, speedOf, saveBonus, gap, outline, inArea, parseParts, sketchBattle, MAP_KINDS, CONDITIONS })`, { console, Math });
+const plain = v => JSON.parse(JSON.stringify(v)), mini = o => ({ hp: 10, cond: [], exh: 0, sp: 30, fly: 0, e: 0, x: 0, z: 0, s: 1, ab: [10, 14, 10, 10, 10, 10], sv: [1], pb: 2, ...o });
+
+test('attack lines are read', () => {
+  const [bow, spear] = T.parseAttacks('Shortbow | +5 | 1d6+3 piercing | 80/320\nSpear | −1 | 1d8 piercing | 10 or 20/60');
+  assert.deepEqual([bow.hit, bow.reach, bow.near, bow.far], [5, 0, 80, 320]); assert.deepEqual([spear.hit, spear.reach, spear.near, spear.far], [-1, 10, 20, 60]);
+});
+test('a Critical Hit doubles the dice, not the bonus', () => { assert.equal(T.damageExpr('2d8+4 bludgeoning', true), '4d8+4'); assert.equal(T.damageExpr('2d8+4 bludgeoning', false), '2d8+4'); assert.equal(T.damageType('1d6 fire'), 'fire'); });
+test('Exhaustion and conditions change Speed and saves', () => {
+  assert.equal(T.speedOf(mini({ exh: 2 })), 20); assert.equal(T.speedOf(mini({ cond: ['Grappled'] })), 0); assert.equal(T.speedOf(mini({ e: 2, fly: 60 })), 60);
+  assert.equal(T.saveBonus(mini(), 1), 4); assert.equal(T.saveBonus(mini({ exh: 1 }), 1), 2);
+});
+test('distance counts from the nearest squares', () => { assert.equal(T.gap(mini(), mini({ x: 1, z: 1 })), 5); assert.equal(T.gap(mini({ s: 2 }), mini({ x: 4 })), 15); });
+test('a cone is as wide as it is long', () => { const cone = T.outline({ t: 'cone', ax: 0, az: 0, bx: 6, bz: 0 }); assert.ok(T.inArea(cone, mini({ x: 5, z: 1 }))); assert.ok(!T.inArea(cone, mini({ x: 5, z: 4 }))); assert.ok(!T.inArea(cone, mini({ x: 1, z: 3 }))); });
+test('every mini has complete stats', () => {
+  for (const [id, f] of Object.entries(T.FIGS)) { assert.ok(f.name && f.hp > 0 && f.ac > 0 && f.ab.length === 6 && f.art.length, id); for (const a of T.parseAttacks(f.atk)) assert.match(T.damageExpr(a.dmg), /^\d/, `${id}: ${a.name}`); }
+  assert.equal(Object.keys(T.CONDITIONS).filter(c => ['Blinded', 'Charmed', 'Deafened', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'].includes(c)).length, 14);
+});
+test('broken prop data is cleaned', () => {
+  assert.deepEqual(plain(T.parseParts('not json')), []); assert.deepEqual(plain(T.parseParts('[{"k":"zz"},null]')), []);
+  const [p] = plain(T.parseParts('[{"k":"b","w":1e9,"x":"q","m":99}]')); assert.equal(p.w, 48); assert.equal(p.x, 0); assert.equal(T.parseParts(JSON.stringify(Array(200).fill({ k: 'b' }))).length, 30);
+});
+test('every drawn map has a clear way in to every door and dungeon room', () => {
+  const bad = [];
+  for (const kind of [...Object.keys(T.MAP_KINDS), 'town', 'city', 'port']) for (const land of 'gfhmsdac') for (let s = 1; s < 12; s++) {
+    const { cells, en } = T.sketchBattle(kind, land, s * 7919 + land.charCodeAt(0)), at = (x, z) => x >= 0 && z >= 0 && x < 24 && z < 24 ? cells[z * 24 + x] : null, start = at(...en), seen = new Set([en + '']), queue = [en];
+    if (!start || start.h || start.m === 3 || 'pr'.includes(start.p)) { bad.push(`${kind} ${land} ${s}: entry`); continue; }
+    while (queue.length) { const [x, z] = queue.pop(), c = at(x, z); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = at(x + a, z + b), id = `${x + a},${z + b}`; if (q && !seen.has(id) && Math.abs(q.h - c.h) < 2 && !'pr'.includes(q.p) && q.m !== 3) { seen.add(id); queue.push([x + a, z + b]); } } }
+    cells.forEach((c, i) => { const here = `${i % 24},${i / 24 | 0}`; if (!seen.has(here) && (c.p === 'd' || (kind === 'dungeon' && c.m === 1 && !c.h && c.p === '.'))) bad.push(`${kind} ${land} ${s}: ${here}`); });
+  }
+  assert.deepEqual(bad, []);
+});
