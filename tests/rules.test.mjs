@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { ROOT } from '../tools/browser.mjs';
 
 const code = ['art.js', 'props.js', 'rules.js', 'maps.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace("'use strict';", '')).join('\n');
-const T = vm.runInNewContext(`${code}\n({ FIGS, parseAttacks, damageExpr, damageType, speedOf, saveBonus, gap, outline, inArea, parseParts, sketchBattle, MAP_KINDS, CONDITIONS })`, { console, Math });
+const T = vm.runInNewContext(`${code}\n({ FIGS, parseAttacks, damageExpr, damageType, speedOf, saveBonus, gap, outline, inArea, parseParts, sketchBattle, MAP_KINDS, CONDITIONS, CR_XP, BUDGET, fightLevel })`, { console, Math });
 const plain = v => JSON.parse(JSON.stringify(v)), mini = o => ({ hp: 10, cond: [], exh: 0, sp: 30, fly: 0, e: 0, x: 0, z: 0, s: 1, ab: [10, 14, 10, 10, 10, 10], sv: [1], pb: 2, ...o });
 
 test('attack lines are read', () => {
@@ -38,4 +38,11 @@ test('every drawn map has a clear way in to every door and dungeon room', () => 
     cells.forEach((c, i) => { const here = `${i % 24},${i / 24 | 0}`; if (!seen.has(here) && (c.p === 'd' || (kind === 'dungeon' && c.m === 1 && !c.h && c.p === '.'))) bad.push(`${kind} ${land} ${s}: ${here}`); });
   }
   assert.deepEqual(bad, []);
+});
+test('how hard a fight is', () => { // the examples printed in the SRD 5.2.1, and the edges between steps
+  const f = (n, cr) => ({ n, cr, name: 'M' + cr }), go = (...a) => plain(T.fightLevel(...a));
+  assert.deepEqual(go([f(6, '1/8')], 4, 1), { xp: 150, cap: [200, 300, 400], step: 0, n: 6, unknown: 0, crowd: false, strong: [] });
+  assert.equal(go([f(2, '2'), f(9, '1/8')], 5, 3).xp, 1125); assert.equal(go([f(2, '2'), f(9, '1/8')], 5, 3).step, 1); const big = go([f(2, '17'), f(2, '9')], 6, 15); assert.deepEqual([big.xp, big.cap[2], big.step, big.strong], [46000, 46800, 2, ['M17']]);
+  assert.deepEqual([1, 2, 3, 4].map(n => go([f(n, '1/2')], 1, 1).step), [2, 3, 3, 3]); assert.equal(go([f(4, '1/4')], 4, 1).step, 0); assert.equal(go([f(5, '1/4')], 4, 1).step, 1); assert.equal(go([], 4, 1).step, -1); assert.deepEqual([go([f(3, '')], 1, 1).unknown, go([f(3, '')], 1, 1).step, go([f(3, '')], 1, 1).crowd], [3, -1, true]);
+  assert.equal(T.BUDGET.length, 20); assert.ok(T.BUDGET.every((b, i) => b[0] < b[1] && b[1] < b[2] && (!i || b.every((v, j) => v > T.BUDGET[i - 1][j])))); assert.deepEqual([T.CR_XP.size, T.CR_XP.get('10'), T.CR_XP.get('30')], [34, 5900, 155000]); for (const m of Object.values(T.FIGS)) assert.equal(m.pc ? m.cr : T.CR_XP.has(m.cr), m.pc ? undefined : true);
 });

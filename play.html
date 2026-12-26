@@ -150,6 +150,12 @@ body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is
 #binder .page>label:not(:first-of-type){margin-top:12px}#binder .page p{margin:14px 0 8px;max-width:58ch}#binder label{font-size:16px;color:var(--ink)}#binder label small{font-size:14px;color:var(--soft)}
 #binder .big{font:700 28px/1.2 var(--sketch);padding-right:70px}#binder textarea{display:block;font-size:18px;line-height:1.45;padding:9px 12px;border:2px solid var(--soft);border-radius:4px 10px 5px 9px;background:#fff;resize:none;overflow:hidden}#binder .aloud{background:#fff5c9;font-size:20px}
 #binder select{border:2px solid var(--ink);border-radius:var(--wob);background:var(--paper);padding:4px 10px;min-height:42px}#binder .page .row{margin-top:6px}#binder .main{background:var(--yellow)}#binder .page .row:last-child{margin-top:18px}
+/* A scene's monsters, and how hard the fight is */
+.foes{display:grid;gap:8px;margin-top:20px;padding-top:12px;border-top:1.5px dashed var(--soft)}.foes h3{font:700 22px/1.1 var(--sketch);margin:0}#binder .foes p{margin:0}#binder .foes .row{margin-top:0}#binder .foes ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foes li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center}.foes li canvas{width:44px;height:55px}.foes li>div>b{font-weight:400;font-size:19px;overflow-wrap:anywhere}#binder .foes select{min-height:34px;font-size:16px;padding:1px 6px;border:0;border-bottom:2px solid var(--soft);border-radius:0;width:auto;max-width:100%;display:block}.foes li .row b{min-width:24px;text-align:center}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.who input{width:62px}.foes .tip{color:var(--red)}.foes p b{font-weight:400;font-size:20px;color:var(--blue)}
+.gauge{position:relative;height:18px;margin:4px 0 24px;border:2px solid var(--ink);border-radius:var(--wob);background:#fff}.gauge i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--g) 0 4px,transparent 4px 6px);border-radius:inherit}.gauge{--g:#5c9e47}.gauge.s1{--g:#efb32f}.gauge.s2{--g:#ea7d2c}.gauge.s3{--g:#d8443c}
+.gauge span{position:absolute;top:-2px;height:22px;border-left:2px solid var(--ink);font-size:14px;line-height:1;padding-top:23px;transform:translateX(-1px);width:0;display:flex;justify-content:center;white-space:nowrap}
 #binder .shut{position:absolute;right:26px;top:12px}#binder .back{display:none}
 @media(max-width:840px){.bar button{padding:4px 6px}h1{font-size:21px}}@media(max-width:1180px){#binder{right:12px;width:auto}}@media(max-width:820px){#binder{grid-template-columns:200px minmax(0,1fr)}}
 .mob #binder{left:6px;right:6px;width:auto;bottom:6px;z-index:6;grid-template-columns:minmax(0,1fr)}.mob #binder .list{border:0;padding-top:60px}.mob #binder .page{padding:14px 14px 22px 34px;background-size:100% 100%;background:linear-gradient(90deg,transparent 21px,var(--red) 21px 22px,transparent 22px)}
@@ -229,6 +235,7 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 <script src="maps.js"></script>
 <script src="world.js"></script>
 <script src="share.js"></script>
+<script src="encounter.js"></script>
 <script src="binder.js"></script>
 <script src="app.js"></script>
 </body>

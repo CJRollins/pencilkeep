@@ -54,3 +54,15 @@ const inside = (P, x, z) => { let k = false; for (let i = 0, j = P.length - 1; i
 const inArea = (P, t) => { for (let i = 0; i < t.s; i++) for (let j = 0; j < t.s; j++) if (inside(P, t.x + i + .5, t.z + j + .5)) return true; return false; };
 // Feet between two minis, counted from their nearest squares.
 const gap = (a, b, ea = 0, eb = 0) => 5 * Math.max(0, b.x - (a.x + a.s - 1), a.x - (b.x + b.s - 1), b.z - (a.z + a.s - 1), a.z - (b.z + b.s - 1), Math.round(Math.abs(ea - eb)));
+
+/* ---------- How hard a fight is ----------
+   From "Combat Encounter Difficulty" in the SRD 5.2.1: each hero brings a budget of XP for their level, and the monsters spend it. */
+const CR_XP = new Map([['0', 10], ['1/8', 25], ['1/4', 50], ['1/2', 100], ...[200, 450, 700, 1100, 1800, 2300, 2900, 3900, 5000, 5900, 7200, 8400, 10000, 11500, 13000, 15000, 18000, 20000, 22000, 25000, 33000, 41000, 50000, 62000, 75000, 90000, 105000, 120000, 135000, 155000].map((v, i) => [String(i + 1), v])]);
+const crNum = cr => cr.includes('/') ? 1 / cr.slice(2) : +cr;
+const BUDGET = [[50, 75, 100], [100, 150, 200], [150, 225, 400], [250, 375, 500], [500, 750, 1100], [600, 1000, 1400], [750, 1300, 1700], [1000, 1700, 2100], [1300, 2000, 2600], [1600, 2300, 3100],
+  [1900, 2900, 4100], [2200, 3700, 4700], [2600, 4200, 5400], [2900, 4900, 6200], [3300, 5400, 7800], [3800, 6100, 9800], [4500, 7200, 11700], [5000, 8700, 14200], [5500, 10700, 17200], [6400, 13200, 22000]]; // levels 1 to 20: low, moderate, high
+const HARD = [['Low', 'The heroes should win, with a scary moment or two.'], ['Moderate', 'It could go badly without healing, and a hero might fall.'], ['High', 'It could kill a hero. They will need good tactics.'], ['Beyond high', 'More than the rules suggest for this party. Expect deaths, or give them a way out.']];
+function fightLevel(foes, size, level) { // foes: [{n, cr, name}]
+  const cap = BUDGET[level - 1].map(v => v * size), xp = foes.reduce((a, f) => a + f.n * (CR_XP.get(f.cr) || 0), 0), n = foes.reduce((a, f) => a + f.n, 0), unknown = foes.filter(f => !CR_XP.has(f.cr)).reduce((a, f) => a + f.n, 0), step = xp ? cap.filter(v => xp > v).length : -1;
+  return { xp, cap, step, n, unknown, crowd: n > 2 * size, strong: foes.filter(f => CR_XP.has(f.cr) && crNum(f.cr) > level).map(f => f.name) };
+}

@@ -6,7 +6,7 @@
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test tests/rules.test.mjs tests/files.test.mjs tests/save.test.mjs tests/share.test.mjs tests/binder.test.mjs tests/play.test.mjs tests/phone.test.mjs tests/site.test.mjs",
+    "test": "node --test tests/rules.test.mjs tests/files.test.mjs tests/save.test.mjs tests/share.test.mjs tests/binder.test.mjs tests/encounter.test.mjs tests/play.test.mjs tests/phone.test.mjs tests/site.test.mjs",
     "screenshots": "node tools/screenshots.mjs",
     "download": "node tools/make-download.mjs",
     "site": "node tools/make-site.mjs"

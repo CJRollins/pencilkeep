@@ -23,6 +23,7 @@ npm test
 | `tests/save.test.mjs` | Saving, opening and autosave, offline |
 | `tests/share.test.mjs` | Saving, previewing and adding one creation, and refusing bad files |
 | `tests/binder.test.mjs` | Writing, ordering and linking scenes, undo, and hiding them from players |
+| `tests/encounter.test.mjs` | Preparing monsters, the difficulty guide and setting them on every kind of map |
 | `tests/play.test.mjs` | Moving, damage, undo, linked maps and travel |
 | `tests/phone.test.mjs` | The phone layout and touch controls |
 

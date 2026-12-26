@@ -16,6 +16,7 @@ Line numbers match the files as copied on 24 December 2026.
 | [maps.js](maps.js) | Draws random battle maps | Procedural generation |
 | [world.js](world.js) | Hex world map and travel | Hex grid maths |
 | [binder.js](binder.js) | The adventure binder: chapters, scenes, notes and map links | Saving text while it's being typed |
+| [encounter.js](encounter.js) | A scene's monsters, and setting them on its map | Finding clear floor for a whole group |
 | [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
 
@@ -111,6 +112,13 @@ never drops a prop.
   would use up dozens of Undo steps.
 - **The page is built once, then updated in place,** like the mini's card, so saving never moves the cursor.
 - **A scene points to its map by id.** If the map is removed, the scene says so, and Undo mends the link.
+
+### 13. Monsters are placed by walking, not by distance
+`spots()` in [encounter.js](encounter.js) picks a clear square away from the heroes, then spreads outwards one step at a time.
+
+- **Why:** squares that are close on paper can be on opposite sides of a wall. Walking keeps the group in one place.
+- **Each scene holds a full copy of its monsters' stats,** so changing or removing a mini on a map never alters a prepared fight.
+- **The difficulty guide is a plain function,** `fightLevel()` in [rules.js](rules.js). Its checks use the examples printed in the rules.
 
 ## What I would improve
 

@@ -41,10 +41,10 @@ A notebook with tabs, in the same paper style.
 Working now:
 
 - **Chapters and scenes:** text to read aloud, secret notes, and a link to the battle map or place where each happens.
+- **Encounters:** a prepared group of monsters that you set on the map with one tap, with a difficulty guide.
 
 Still to come:
 
-- **Encounters:** a prepared group of monsters that you set on the map with one tap, with a difficulty guide.
 - **People and monsters:** a library to reuse, with the free 5.5e monsters built in. Today, stats live only on each mini.
 - **Handouts:** letters, clues, pictures and treasure cards to show players.
 - **Loose threads:** quests, clues and who knows what, with links between pages.

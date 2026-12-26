@@ -1,7 +1,7 @@
 'use strict';
 /* The adventure binder: a cover page, chapters, and scenes with text to read aloud, secret notes and a link to where they happen.
    Everything lives in the 'book' collection, one document a page, so undo, saving and files work as for the rest of the table:
-   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o}. */
+   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o, foes: see encounter.js}. */
 function makeBinder(x) {
   const { S, el, num, uid, toast, change } = x, box = document.getElementById('binder'), str = (v, n = 40) => String(v ?? '').slice(0, n), LONG = 12000, AT = /^(m:(main|m[\w-]{3,40})|p:p[\w-]{1,40})$/;
   const B = { on: false }; let page = 'title', built = '', live = [], pend = null, timer = 0, step = null;
@@ -53,10 +53,10 @@ function makeBinder(x) {
     s: id => {
       const cur = doc(id), at = AT.test(cur.at) ? cur.at : '', [k, to] = [at[0], at.slice(2)], here = spotName(at), pickAt = el('select', { id: 'b-at', onchange: () => { flush(); change([['book', id, { ...doc(id), at: pickAt.value }]]); } });
       const group = (label, list) => list.length ? [el('optgroup', { label }, ...list.map(([v, t]) => el('option', { value: v, textContent: t })))] : []; pickAt.append(el('option', { value: '', textContent: 'Nowhere yet' }), ...(at && !here ? [el('option', { value: at, textContent: 'Somewhere that was removed' })] : []), ...group('Battle maps', spots().filter(s => s[0][0] === 'm')), ...group('Places on the world map', spots().filter(s => s[0][0] === 'p'))); pickAt.value = at;
-      const site = k === 'p' && x.places().find(p => p.id === to), map = k === 'm' ? to : site && x.mapOk(site.map) ? site.map : '', go = f => () => { B.show(false); f(); };
+      const site = k === 'p' && x.places().find(p => p.id === to), map = k === 'm' ? to : site && x.mapOk(site.map) ? site.map : '', go = f => () => { B.show(false); f(); }, [foes, tally] = x.encounter.section(id); live.push(tally);
       return [tag('Scene', 'b-name'), field(id, 'name', 'input', { className: 'big', placeholder: 'Name this scene' }), tag('Where it happens', 'b-at'), pickAt,
         row(...(here && map ? [btn('Open the map', go(() => x.openMap(map)), { className: 'main', title: 'Look without moving the heroes' }), btn('Take the party here', go(() => x.takeParty(map)))] : []), ...(here && site ? [btn('Show on the world map', go(() => x.findPlace(to)))] : []), ...(at && here ? [] : [btn('Make a new map for it', () => { flush(); x.newMap({ name: named(id, doc(id)), link: m => { B.show(false); return [['book', id, { ...doc(id), at: 'm:' + m }]]; } }); })])),
-        tag('Read aloud', 'b-read'), field(id, 'read', 'textarea', { className: 'aloud', min: 110, placeholder: 'What the players see, hear and smell' }), tag('Secret notes', 'b-note', secret()), field(id, 'note', 'textarea', { min: 130, placeholder: 'What is really going on, who is here, and what they want' }), foot(id)];
+        tag('Read aloud', 'b-read'), field(id, 'read', 'textarea', { className: 'aloud', min: 110, placeholder: 'What the players see, hear and smell' }), tag('Secret notes', 'b-note', secret()), field(id, 'note', 'textarea', { min: 130, placeholder: 'What is really going on, who is here, and what they want' }), foes, foot(id)];
     },
   };
   function draw() {
