@@ -557,7 +557,7 @@ function setTool(k) { const from = tool; tool = k; rule = null; aim = null; draw
 const pick = (items, cur, on, face) => el('div', { className: 'row' }, ...items.map(([v, label]) => { const b = el('button', { onclick: () => { on(v); drawOpts(); }, title: label }, ...(face ? face(v, label) : [label])); b.setAttribute('aria-pressed', v === cur); b.setAttribute('aria-label', label); return b; }));
 const swatch = c => { const s = el('span', { className: 'sw' }); s.style.background = c; return s; };
 const tip = t => el('p', { textContent: t });
-const thumbs = {};
+const thumbs = {}, fromFile = () => el('button', { textContent: 'Add from a file', title: 'Add a mini, prop or map someone saved', onclick: () => share.pick() });
 function drawOpts() {
   dirty = true;
   if (world.on) return $('opts').replaceChildren(...world.opts());
@@ -573,13 +573,13 @@ function drawOpts() {
       const add = (id, name, key, draw, big) => { const cv = el('canvas', { width: 132, height: 116 }), b = el('button', { onclick: () => { O.prop = id; drawOpts(); } }, cv, name); cv.getContext('2d').drawImage(Shop.pic(key, draw, big), 0, 0); b.setAttribute('aria-pressed', id === O.prop); g.append(b); };
       for (const k in PROPS) add(k, PROPS[k], k, g => prop(g, { p: k, r: k === 'c' ? 0 : k === 's' ? 3 : 0 }, 0, 0, 0, 0));
       for (const id of [...S.props.keys()].sort()) { const o = ownProp(id); if (o) { const P = parseParts(o.str); add(id, o.name, 'own' + o.str, g => { g.x = p => [p[0] + .5, p[1], p[2] + .5]; drawParts(g, P); }, spread(P)); } }
-      return [g, el('button', { id: 'build', textContent: 'Build your own prop', onclick: () => workshop() }), el('div', { className: 'row' }, el('button', { textContent: `Turn (R): ${O.rot * 90}°`, onclick: () => { O.rot = (O.rot + 1) % 4; drawOpts(); } }), ...(own ? [el('button', { textContent: 'Change', onclick: () => workshop(own) }), el('button', { textContent: 'Throw away', onclick: () => scrap(own) })] : [])), tip('Tap a square to set it down.')];
+      return [g, el('button', { id: 'build', textContent: 'Build your own prop', onclick: () => workshop() }), fromFile(), el('div', { className: 'row' }, el('button', { textContent: `Turn (R): ${O.rot * 90}°`, onclick: () => { O.rot = (O.rot + 1) % 4; drawOpts(); } }), ...(own ? [el('button', { textContent: 'Change', onclick: () => workshop(own) }), el('button', { textContent: 'Save to a file', onclick: () => share.saveProp(own) }), el('button', { textContent: 'Throw away', onclick: () => scrap(own) })] : [])), tip('Tap a square to set it down.')];
     },
     minis: () => {
       const g = el('div', { className: 'minis' }), add = (k, name, cv, on, pressed) => { const b = el('button', { onclick: on }, cv, name); b.setAttribute('aria-pressed', pressed); g.append(b); };
       for (const k in FIGS) add(k, FIGS[k].name, thumbs[k] ||= drawCard(k), () => { O.mini = k; O.own = ''; drawOpts(); }, !O.own && O.mini === k);
       if (O.own) add('own', O.ownName, thumbs[O.own] ||= drawCard('', JSON.parse(O.own)), () => { }, true);
-      return [g, el('button', { textContent: 'Draw your own mini', onclick: openPad }), tip('Tap a square to set it down.')];
+      return [g, el('button', { textContent: 'Draw your own mini', onclick: openPad }), fromFile(), tip('Tap a square to set it down.')];
     },
     size: () => sizePanel(),
     measure: () => areaPanel(),
@@ -914,7 +914,7 @@ function drawCardPanel() {
       const x = el('textarea', { id: 'atk', rows: 3, spellcheck: false }); live(t => { if (x !== document.activeElement) x.value = t.atk; }); x.onchange = () => setTok(id, { atk: x.value.slice(0, 1500) });
       return [el('div', { className: 'f' }, input('sp', 'Speed'), input('fly', 'Fly'), input('pb', 'Prof.'), input('ini', 'Init. bonus'), input('i', 'Turn'), input('s', 'Squares', { min: 1, max: 4 })), el('div', { className: 'f six' }, ...ab), el('span', { textContent: 'Proficient saves' }), row(...ABIL.map((a, i) => flip(a, t => t.sv.includes(i), t => ({ sv: t.sv.includes(i) ? t.sv.filter(v => v !== i) : [...t.sv, i] })))),
         el('label', { textContent: 'Attacks, one a line: name | to hit | damage | reach or range', htmlFor: 'atk' }), x, row(flip('Player character', t => t.pc, t => ({ pc: !t.pc }), 'Heroes roll death saves. Heroes and others count as enemies.'), flip('Climb Speed', t => t.climb, t => ({ climb: !t.climb }))),
-        row(btn('Copy', t => { const n = uid(); change([['tokens', n, { ...S.tokens.get(id), x: clamp(t.x + t.s, X0, X1 - t.s) }]]); sel = n; drawCardPanel(); drawOrder(); }), btn('Fly up', t => setTok(id, { e: Math.min(12, t.e + 1) })), btn('Down', t => setTok(id, { e: Math.max(0, t.e - 1) })), btn('Remove', t => { change([['tokens', id, null]]); toast(`${t.name} removed. Undo brings it back.`); }))];
+        row(btn('Copy', t => { const n = uid(); change([['tokens', n, { ...S.tokens.get(id), x: clamp(t.x + t.s, X0, X1 - t.s) }]]); sel = n; drawCardPanel(); drawOrder(); }), btn('Fly up', t => setTok(id, { e: Math.min(12, t.e + 1) })), btn('Down', t => setTok(id, { e: Math.max(0, t.e - 1) })), btn('Save to a file', t => share.saveMini(t), null, 'Keep this mini and its stats, or give it to someone'), btn('Remove', t => { change([['tokens', id, null]]); toast(`${t.name} removed. Undo brings it back.`); }))];
     },
   }[cardTab]();
   const col = el('input', { type: 'color', id: 'f-c', title: 'Base colour', ariaLabel: 'Base colour' }); live(t => { col.value = t.c; }); col.onchange = () => setTok(id, { c: col.value });
@@ -999,7 +999,7 @@ $('sheets').onclick = () => { if (world.on) return world.sheet();
   const KEYS = ['map', 'tokens', 'ink', 'table'], good = (id, v) => /^[\w-]{1,60}$/.test(id) && v && typeof v === 'object';
   file.onchange = async () => {
     try {
-      const j = JSON.parse(await file.files[0].text()), docs = [], every = Array.isArray(j.scenes); // older files hold one map, newer ones all of them
+      const j = JSON.parse(await file.files[0].text()); if (j?.kind) return share.open(j); if (j?.v > 1) { dlg.close(); return toast('That file was made with a newer Pencilkeep. Get the latest version to open it.'); } const docs = [], every = Array.isArray(j.scenes); // older files hold one map, newer ones all of them
       for (const c of KEYS) for (const [id, v] of j[c] || []) if (good(id, v)) docs.push([c, id, v]); if (!docs.some(q => q[0] === 'map')) throw 0;
       if (every) for (const [id, v] of j.scenes) { if (!SCENE.test(id) || !good(id, v)) continue; docs.push(['scenes', id, v]); for (const c of KEYS) for (const [k, w] of j.maps?.[id]?.[c] || []) if (good(k, w)) docs.push([c, id + '~' + k, w]); }
       const to = {}, used = new Set();
@@ -1011,15 +1011,15 @@ $('sheets').onclick = () => { if (world.on) return world.sheet();
     } catch { toast('That file is not a saved sheet.'); }
   };
   const part = sc => Object.fromEntries(KEYS.map(c => [c, [...A[c]].filter(([id]) => sc ? id.startsWith(sc + '~') : !id.includes('~')).map(([id, v]) => [sc ? id.slice(sc.length + 1) : id, v])]));
-  const data = () => { const sc = [...S.scenes].filter(([id]) => id !== 'here'); return JSON.stringify({ app: 'pencilkeep', ...part(''), props: [...S.props], world: [...S.world], scenes: sc, maps: Object.fromEntries(sc.filter(([id]) => id !== 'main').map(([id]) => [id, part(id)])) }); };
-  const copyOnly = window.claude?.use && !downloads, fileName = () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `pencilkeep-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`; }; const save = el('button', { textContent: copyOnly ? 'Copy sheet data' : 'Save to a file', onclick: async () => { try { if (downloads) await downloads.save({ filename: fileName(), data: data() }); else if (copyOnly) { await navigator.clipboard.writeText(data()); toast('Copied. Paste it into a .json file to keep it.'); } else { const url = URL.createObjectURL(new Blob([data()], { type: 'application/json' })), a = el('a', { href: url, download: fileName() }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); dlg.close(); toast(`Saved as ${a.download}. Look in your downloads.`); } } catch (e) { if (e?.code !== 'declined') toast('Could not save the sheet here.'); } } });
+  const data = () => { const sc = [...S.scenes].filter(([id]) => id !== 'here'); return JSON.stringify({ app: 'pencilkeep', v: 1, ...part(''), props: [...S.props], world: [...S.world], scenes: sc, maps: Object.fromEntries(sc.filter(([id]) => id !== 'main').map(([id]) => [id, part(id)])) }); };
+  const copyOnly = window.claude?.use && !downloads, fileName = () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `pencilkeep-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`; }; const save = el('button', { textContent: copyOnly ? 'Copy sheet data' : 'Save to a file', onclick: async () => { try { const name = fileName(); if (await share.give(name, data())) { dlg.close(); toast(`Saved as ${name}. Look in your downloads.`); } } catch (e) { if (e?.code !== 'declined') toast('Could not save the sheet here.'); } } });
   const keys = [['1 to 9', 'Pick a tool'], ['Esc', 'Cancel an attack or a measurement'], ['Right-drag, Q, E', 'Turn the view'], ['T', 'Look straight down'], ['C', 'Cutaway walls on or off'], ['W A S D', 'Slide the paper'], ['Arrow keys', 'Move the selected mini'], ['R', 'Turn the next prop'], ['N', 'Next turn'], ['M', 'World map or battle map'], ['L', 'List of battle maps'], ['Ctrl+Z', 'Undo']];
   openDlg(el('h2', { textContent: 'Sheet' }), el('p', { textContent: `Start this battle map afresh. It replaces the map and minis${solo() ? '' : ' for everyone'}, and Undo brings them back.` }), el('div', { className: 'row' }, ...Object.values(SHEETS).map(s => el('button', { textContent: s.name, onclick: () => { replaceAll(s.make()); dlg.close(); } }))),
     el('p', { textContent: 'Or have a new one drawn:' }), el('div', { className: 'row' }, ...Object.entries(MAP_KINDS).map(([k, l]) => el('button', { textContent: l, onclick: () => { const g = sketchBattle(k, 'g', Math.floor(Math.random() * 1e9)); replaceAll([...sheetDocs(g.cells), ['table', 'state', { v: 1, round: 1, turn: '' }]]); dlg.close(); } }))), el('p', { textContent: 'Saving keeps every battle map, the world map and your own props in one file.' }),
     el('p', {}), el('div', { className: 'row' }, save, el('button', { textContent: 'Open a file', onclick: () => file.click() }), file, el('button', { textContent: 'Rub out all pencil', onclick: () => { if (S.ink.size) change([...S.ink.keys()].map(id => ['ink', id, null])); dlg.close(); } })),
     el('h2', { textContent: 'Keys', style: 'margin-top:18px;font-size:22px' }), el('dl', { className: 'keys' }, ...keys.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])), srd(), el('button', { textContent: 'Close', onclick: () => dlg.close() }));
 };
-const freeProp = used => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].find(k => !S.props.has(k) && !used?.has(k));
+const freeProp = used => { const free = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].filter(k => !S.props.has(k) && !used?.has(k)), left = new Set(); for (const v of A.map.values()) for (let i = 2, d = String(v.d || ''); i < d.length; i += 4) left.add(d[i]); return free.find(k => !left.has(k)) || free[0]; }; // a letter still standing on some map would turn into the new prop
 function workshop(own) {
   openWorkshop({ el, swatch, dlg, openDlg, toast }, own ? { name: own.name, parts: parseParts(own.str), way: own.way, edit: true } : { name: '', parts: [], way: 0 }, def => {
     const id = own ? own.id : freeProp(); if (!id) { toast('The tray holds 36 of your own props. Throw one away first.'); return false; }
@@ -1052,7 +1052,7 @@ const topRow = document.querySelector('.top'), topRo = new ResizeObserver(() => 
 const world = makeWorld({ S, $, el, svg, pick, swatch, tip, clamp, num, uid, rgb, toast, change, goTo, drawOpts, openDlg, dlg, calm, R: () => R, gm: () => gm, solo, base: () => baseMesh, dirty: () => { dirty = true; }, pad: padMesh, savedCam: k => mem.get(k, null),
   maps: { ok: id => id === 'main' || (SCENE.test(id || '') && S.scenes.has(id)), open: id => openScene(id === 'main' ? '' : id), take: id => takeParty(id === 'main' ? '' : id), make: site => newMap(site) } });
 const cams = { on: null, off: null };
-function atlas(on) { // swap between the two maps; each keeps its own camera
+const share = makeShare({ A, el, num, tok, uid, dlg, openDlg, toast, change, world, atlas, cell, ownProp, freeProp, fullId, nameOf: sc => nameOf(sc), openScene, pieceAt, PROPS, MATS, R: () => R, board: () => [X0, Z0, W, H], tokens: () => tokens, downloads: () => downloads, choose: id => { sel = id; setTool('move'); focusTok(byId(id)); drawCardPanel(); drawOrder(); }, take: id => { O.prop = id; setTool('props'); } }); function atlas(on) { // swap between the two maps; each keeps its own camera
   if (on === world.on) return; cancelAct(); camGoal = null; aim = null; rule = null; clearTimeout(lim.t); cams[world.on ? 'on' : 'off'] = R.cam;
   R.cam = cams[on ? 'on' : 'off'] || { x: 18, z: 14, yaw: .35, pitch: .9, dist: 34, ...mem.get(on ? 'wcam' : scene ? 'cam-' + scene : 'cam', {}) };
   document.body.classList.toggle('world', on); $('atlasT').textContent = on ? 'Battle map' : 'World map'; canvas.setAttribute('aria-label', on ? 'The world map. Tap a hex to choose it.' : 'The tabletop.'); $('topv').setAttribute('aria-pressed', R.cam.pitch > 1.4);
@@ -1104,10 +1104,10 @@ function openMaps() {
     const name = p ? el('b', { textContent: p.name }) : el('input', { value: nameOf(sc), maxLength: 40, ariaLabel: 'Map name' }); if (!p) name.onchange = () => change([['scenes', sc || 'main', { ...S.scenes.get(sc || 'main'), name: name.value.trim() || 'Battle map' }]]);
     const first = el('button', { textContent: open ? 'Open now' : 'Open', disabled: open, title: solo() ? 'Look without moving the heroes' : 'Only you see it', onclick: go(() => openScene(sc)) }), take = el('button', { textContent: 'Take the party here', title: solo() ? 'Moves the heroes to this map' : 'Moves the heroes and everyone\'s view', onclick: go(() => takeParty(sc)) });
     const drop = sc ? el('button', { textContent: 'Remove', onclick: () => { if (heroesIn(sc).length) return toast('Take the heroes somewhere else first.'); const list = [['scenes', sc, null]]; for (const c of SCOPED) for (const id of A[c].keys()) if (id.startsWith(sc + '~')) list.push([c, id, null]); change(list); toast('Map removed. Undo brings it back.'); openMaps(); } }) : '';
-    return el('li', {}, el('div', {}, name, el('small', { textContent: `${p ? 'On the world map. ' : ''}${h ? `${h} hero${h > 1 ? 'es' : ''}` : 'No heroes'}${all - h ? `, ${all - h} other mini${all - h > 1 ? 's' : ''}` : ''}` })), el('div', { className: 'row' }, first, take, drop));
+    return el('li', {}, el('div', {}, name, el('small', { textContent: `${p ? 'On the world map. ' : ''}${h ? `${h} hero${h > 1 ? 'es' : ''}` : 'No heroes'}${all - h ? `, ${all - h} other mini${all - h > 1 ? 's' : ''}` : ''}` })), el('div', { className: 'row' }, first, take, gm ? el('button', { textContent: 'Save to a file', title: 'The map and its minis, without your heroes', onclick: () => share.saveMap(sc) }) : '', drop));
   });
   rows.push(el('li', {}, el('div', {}, el('b', { textContent: 'World map' })), el('div', { className: 'row' }, el('button', { textContent: world.on ? 'Open now' : 'Open', disabled: world.on, onclick: go(() => atlas(true)) }), ...(solo() ? [] : [el('button', { textContent: 'Show everyone', onclick: go(() => { atlas(true); change([call(scene, true)], 'none'); toast('Everyone looks at the world map.'); }) })]))));
-  openDlg(el('h2', { textContent: 'Maps' }), el('ul', { className: 'maps' }, ...rows), el('div', { className: 'row' }, el('button', { textContent: 'New battle map', onclick: () => newMap(null) }), el('button', { textContent: 'Close', onclick: () => dlg.close() })));
+  openDlg(el('h2', { textContent: 'Maps' }), el('ul', { className: 'maps' }, ...rows), el('div', { className: 'row' }, el('button', { textContent: 'New battle map', onclick: () => newMap(null) }), fromFile(), el('button', { textContent: 'Close', onclick: () => dlg.close() })));
 }
 $('where').onclick = openMaps;
 
@@ -1125,5 +1125,5 @@ try {
   const f = document.fonts?.load ? Promise.race([document.fonts.load('80px "Patrick Hand"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   f.then(boot, boot).catch(e => { console.error(e); $('cover').textContent = 'Something went wrong while drawing the map.'; });
 } catch (e) { console.error(e); $('cover').textContent = 'This table needs WebGL 2. Try a current browser with graphics acceleration on.'; }
-window.vtt = { get ui() { return ui; }, sheet, S, A, world, openScene, takeParty, get scene() { return scene; }, atlas, get low() { return low; }, get indoor() { return indoor; }, buildBlocks, trueAt, heightAt, ownProp, change, planMove, strike, hurt, heal, budget, parseAttacks, nextTurn, setTok, get R() { return R; }, get tokens() { return tokens; }, get cells() { return cells; }, cell, get board() { return [X0, Z0, W, H]; }, roll, rollExpr, setTool, O }; // handy in the console
+window.vtt = { share, get ui() { return ui; }, sheet, S, A, world, openScene, takeParty, get scene() { return scene; }, atlas, get low() { return low; }, get indoor() { return indoor; }, buildBlocks, trueAt, heightAt, ownProp, change, planMove, strike, hurt, heal, budget, parseAttacks, nextTurn, setTok, get R() { return R; }, get tokens() { return tokens; }, get cells() { return cells; }, cell, get board() { return [X0, Z0, W, H]; }, roll, rollExpr, setTool, O }; // handy in the console
 }

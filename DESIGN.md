@@ -15,6 +15,7 @@ Line numbers match the files as copied on 24 December 2026.
 | [props.js](props.js) | Prop builder | Turning a list of shapes into a 3D object |
 | [maps.js](maps.js) | Draws random battle maps | Procedural generation |
 | [world.js](world.js) | Hex world map and travel | Hex grid maths |
+| [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
 
 Suggested order: `rules.js` (short, no graphics), then `art.js`, then `app.js` lines 1 to 170, then `engine.js`.
@@ -93,6 +94,14 @@ never drops a prop.
 
 - A bug worth knowing: phones send a "click" after a tap. That click landed on the panel the tap had just opened and
   would have popped up the keyboard. The fix is one line at [`touchend`](app.js#L705).
+
+### 11. A shared file is cleaned twice
+`clean()` in [share.js](share.js) runs when a creation is saved and again when it's opened.
+
+- **Why:** when saving, it leaves out what others shouldn't get: your heroes, the state of a fight, and anything on paper you
+  cut off. When opening, it drops whatever it doesn't recognise, so a broken or hostile file can't harm the table.
+- **Homemade props get a new letter** on the way in, because letters mean different things on different tables.
+- **Files carry a version number,** so an older Pencilkeep can say it's too old instead of guessing.
 
 ## What I would improve
 

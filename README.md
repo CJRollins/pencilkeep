@@ -35,10 +35,20 @@ browser that supports WebGL 2.
 The table saves itself in your browser. To make a backup or move to another computer, choose **Sheet**, then **Save to a file**.
 Do this before clearing your browser's data, which also clears the autosave.
 
+## Sharing one creation
+
+Choose **Save to a file** for a mini (on its card, under **Stats**), one of your own props (in the props tray) or a battle map
+(in the list of maps). Send the file to anyone. They choose **Add from a file**, see what's inside, and add it to their table.
+Nothing they already have is replaced, and Undo takes it out again.
+
+- A mini arrives at full health, with its stats and attacks.
+- A map arrives with its monsters, drawings and homemade props. Your heroes and world map notes stay with you.
+
 ## For the curious
 
 It's plain JavaScript with no libraries and no build step.
 
+- [ROADMAP.md](ROADMAP.md): what's planned next
 - [DESIGN.md](DESIGN.md): how it works, and why it was made this way
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to change it and run the checks
 

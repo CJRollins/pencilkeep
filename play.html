@@ -161,6 +161,8 @@ dialog h2{font:700 28px/1.1 var(--sketch);margin:0 0 8px}dialog p{margin:8px 0}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:16px}.keys dt{color:var(--blue)}.keys dd{margin:0}
 #pad{display:block;width:240px;height:300px;touch-action:none;border:2px solid var(--ink);cursor:crosshair;background:linear-gradient(var(--rule) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,var(--rule) 1px,transparent 1px) 0 0/20px 20px,#fff}
 .draw{display:flex;flex-wrap:wrap;gap:16px}.draw>div{flex:1 1 200px;display:grid;gap:10px;align-content:start}
+/* What is inside a file, before it is added */
+.peek{display:flex;flex-wrap:wrap;gap:12px 20px;margin:10px 0 14px}.peek>div{flex:1 1 210px;overflow-wrap:anywhere}.peek b{font-weight:400;color:var(--blue)}.peek p{margin:6px 0;line-height:1.3}.peek canvas{border:2px solid var(--ink);background:#fff;max-width:100%;height:auto;align-self:start}.peek.mini canvas{width:150px}.peek.prop canvas{width:180px}
 dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-template:"v c" auto "n c" 1fr/minmax(0,1fr) minmax(0,1fr);gap:10px 20px}.shop p{color:var(--soft);font-size:15px;line-height:1.25;margin:0}
 .bench,.done{display:grid;gap:7px;align-content:start}.bench{grid-area:v}.done{grid-area:n}.ctl{grid-area:c;display:grid;gap:12px;align-content:start}.ctl span{color:var(--soft)}
 #shop{display:block;width:100%;height:clamp(230px,44vh,380px);border:2px solid var(--ink);touch-action:none;cursor:grab}
@@ -207,6 +209,7 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 <script src="rules.js"></script>
 <script src="maps.js"></script>
 <script src="world.js"></script>
+<script src="share.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
