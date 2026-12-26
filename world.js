@@ -83,7 +83,7 @@ function makeWorld(x) {
   const source = () => { if (S.world.has('size')) return S.world; if (!first) { const g = sketchRegion(SAMPLE_SEED), c = g.sites.find(p => p.k === 'dungeon'); if (c) { c.name = 'Crypt by the stream'; c.map = 'main'; } first = new Map(docsOf(g).map(([, id, v]) => [id, v])); } return first; };
   const whole = list => { if (S.world.has('size')) return list; const have = new Set(list.map(l => l[1])); return [...[...source()].filter(([id]) => !have.has(id)).map(([id, v]) => ['world', id, v]), ...list]; };
   const put = list => x.change(whole(list));
-  W.link = (id, map) => whole([['world', id, { ...raw(id), map }]]); W.places = () => { if (!hex.length) W.refresh(); return sites; };
+  W.link = (id, map) => whole([['world', id, { ...raw(id), map }]]); W.places = () => { if (!hex.length) W.refresh(); return sites; }; W.find = id => { const p = W.places().find(p => p.id === id); if (!p) return; if (W.tool !== 'travel') W.setTool('travel'); sel = [p.q, p.r]; plan = null; card(); x.drawOpts(); x.goTo({ x: 1.5 * p.q, z: R3 * (p.r + (p.q & 1) / 2) }); x.dirty(); };
   const save = extra => { const list = [...pieces(hex, box).filter(newer), ...(extra || [])]; if (list.length) put(list); else W.refresh(); };
   const raw = id => source().get(id) || {}, setParty = p => ['world', 'party', { ...raw('party'), ...p }];
   let stroke = false; // while a stroke is being drawn, changes from the table wait until it is finished

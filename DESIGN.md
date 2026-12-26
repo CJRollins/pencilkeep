@@ -15,6 +15,7 @@ Line numbers match the files as copied on 24 December 2026.
 | [props.js](props.js) | Prop builder | Turning a list of shapes into a 3D object |
 | [maps.js](maps.js) | Draws random battle maps | Procedural generation |
 | [world.js](world.js) | Hex world map and travel | Hex grid maths |
+| [binder.js](binder.js) | The adventure binder: chapters, scenes, notes and map links | Saving text while it's being typed |
 | [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
 
@@ -103,12 +104,20 @@ never drops a prop.
 - **Homemade props get a new letter** on the way in, because letters mean different things on different tables.
 - **Files carry a version number,** so an older Pencilkeep can say it's too old instead of guessing.
 
+### 12. The binder saves as you type
+`flush()` in [binder.js](binder.js) keeps your words half a second after the last key, and when the page closes.
+
+- **One stretch of typing is one Undo.** A pause of 15 seconds, or any other change, starts a new one. Without this, a paragraph
+  would use up dozens of Undo steps.
+- **The page is built once, then updated in place,** like the mini's card, so saving never moves the cursor.
+- **A scene points to its map by id.** If the map is removed, the scene says so, and Undo mends the link.
+
 ## What I would improve
 
 - **`app.js` is too big.** It has 1,129 lines, many of them very long. Splitting out combat, dice and sharing would help most.
 - **Hidden things aren't secret.** Every player's browser receives them and just doesn't draw them.
 - **The checks cover the main paths, not everything.** Shared play and dice animation have none. See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **One comment is out of date.** [Line 28](app.js#L28) says five collections, but there are now eight.
+- **One comment is out of date.** [Line 28](app.js#L28) says five collections, but there are now nine.
 
 ## How it grew
 

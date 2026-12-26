@@ -22,6 +22,7 @@ npm test
 | `tests/site.test.mjs` | The front page fits every screen and its buttons work |
 | `tests/save.test.mjs` | Saving, opening and autosave, offline |
 | `tests/share.test.mjs` | Saving, previewing and adding one creation, and refusing bad files |
+| `tests/binder.test.mjs` | Writing, ordering and linking scenes, undo, and hiding them from players |
 | `tests/play.test.mjs` | Moving, damage, undo, linked maps and travel |
 | `tests/phone.test.mjs` | The phone layout and touch controls |
 

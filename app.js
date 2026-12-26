@@ -16,7 +16,7 @@ const N = 24, STEP = .5, FT = 5, BAND = 4; // N: squares on a side of one fresh 
 const MAX_SIDE = 72, MIN_SIDE = 12;
 let X0 = 0, Z0 = 0, X1 = N, Z1 = N, W = N, H = N;
 const idx = (x, z) => (z - Z0) * W + x - X0, kx = k => X0 + k % W, kz = k => Z0 + (k / W | 0), onBoard = (x, z) => x >= X0 && z >= Z0 && x < X1 && z < Z1;
-const COLLS = ['map', 'tokens', 'ink', 'log', 'table', 'props', 'world', 'scenes'];
+const COLLS = ['map', 'tokens', 'ink', 'log', 'table', 'props', 'world', 'scenes', 'book'];
 const MATS = [['Paper', '#f7f5ec'], ['Stone', '#b9bcc6'], ['Grass', '#9dcb78'], ['Water', '#8cc0ea'], ['Wood', '#dcae78'], ['Dirt', '#d9c19c']];
 const PROPS = { t: 'Tree', p: 'Pillar', d: 'Door', s: 'Stairs', b: 'Table', c: 'Chest', u: 'Barrel', x: 'Crate', r: 'Boulder', f: 'Campfire', g: 'Gravestone' };
 const OWN = /^[A-Z0-9]$/; // props people built: one document each in 'props', and that id marks the square
@@ -369,7 +369,7 @@ function refresh(cs) {
   if (cs.has('map') || cs.has('ink')) buildInk();
   if (cs.has('tokens')) { tokens = [...S.tokens].map(([id, t]) => tok(id, t)); if (sel && !S.tokens.has(sel)) sel = null; syncTags(); }
   if (cs.has('tokens') || cs.has('table')) { drawOrder(); drawCardPanel(); }
-  if (cs.has('log')) drawLog(); if (cs.has('world') || cs.has('scenes')) { world.refresh(); showTitle(); } if (cs.has('scenes')) follow(); if (cs.has('props') && tool === 'props' && $('tools').childElementCount) drawOpts();
+  if (cs.has('log')) drawLog(); if (cs.has('world') || cs.has('scenes')) { world.refresh(); showTitle(); } if (cs.has('book') || cs.has('world') || cs.has('scenes')) binder.refresh(); if (cs.has('scenes')) follow(); if (cs.has('props') && tool === 'props' && $('tools').childElementCount) drawOpts();
   $('undo').disabled = !undoS.length; $('redo').disabled = !redoS.length; dirty = true;
 }
 const byId = id => tokens.find(t => t.id === id);
@@ -725,7 +725,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), t = !world.on && sel && byId(sel);
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); return e.shiftKey ? redo() : undo(); }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); return redo(); }
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'b') return binder.toggle(); if (binder.on) { if (k === 'escape') binder.show(false); return; } // the binder lies over the map
   if (world.on && world.key(k)) return;
   const tk = !world.on && Object.keys(TOOLS)[+k - 1]; if (tk) return setTool(tk);
   if (k === 'q') view('l'); if (k === 'e') view('r'); if (k === 't') view('t'); if (k === 'm') atlas(!world.on); if (k === 'l') return openMaps(); if (k === 'c' && !world.on) view('c'); if (k === '+' || k === '=') view('+'); if (k === '-') view('-');
@@ -956,7 +956,7 @@ const book = on => { $('panel').hidden = !on; $('book').setAttribute('aria-expan
 for (const [t, x] of [...[4, 6, 8, 10, 12, 20, 100].map(n => ['d' + n, 'd' + n]), ['Adv', '2d20kh1'], ['Dis', '2d20kl1']]) $('dbtn').append(el('button', { type: 'button', textContent: t, title: t === 'Adv' ? 'Two d20s, keep the higher' : t === 'Dis' ? 'Two d20s, keep the lower' : 'Roll a ' + t, onclick: () => roll(x) }));
 $('dice').onsubmit = e => { e.preventDefault(); roll($('expr').value || $('expr').placeholder); };
 $('undo').onclick = undo; $('redo').onclick = redo;
-const paintWho = () => { $('who').textContent = gm ? 'GM view' : 'Player view'; $('who').setAttribute('aria-pressed', !gm); };
+const paintWho = () => { $('who').textContent = gm ? 'GM view' : 'Player view'; $('who').setAttribute('aria-pressed', !gm); binder.gate(); };
 $('who').onclick = () => { gm = !gm; mem.set('gm', gm); paintWho(); refresh(new Set(['map', 'tokens', 'world'])); };
 
 /* ---------- Phones ----------
@@ -985,7 +985,7 @@ function reveal(x, y) { // slide the map so the chosen mini isn't under the shee
 }
 $('more').onclick = () => {
   const b = (t, f, on) => { const e = el('button', { textContent: t, onclick: () => { dlg.close(); f(); } }); if (on !== undefined) e.setAttribute('aria-pressed', on); return e; };
-  openDlg(el('h2', { textContent: 'More' }), el('div', { className: 'more' }, b('Redo', redo), b('All maps', openMaps), b(world.on ? 'New world' : 'Sheet, save and open', () => $('sheets').click()), b(gm ? 'See what players see' : 'Back to GM view', () => $('who').click())),
+  openDlg(el('h2', { textContent: 'More' }), el('div', { className: 'more' }, b('Redo', redo), b('All maps', openMaps), ...(gm ? [b('Adventure binder', () => binder.show(true))] : []), b(world.on ? 'New world' : 'Sheet, save and open', () => $('sheets').click()), b(gm ? 'See what players see' : 'Back to GM view', () => $('who').click())),
     el('p', { textContent: 'Drag with one finger to slide the map, pinch to zoom, and twist two fingers to turn it. Tap a mini for its card, or drag it to move.' }), el('button', { textContent: 'Close', onclick: () => dlg.close() }));
 };
 // Keep sheets above the on-screen keyboard.
@@ -1006,16 +1006,16 @@ $('sheets').onclick = () => { if (world.on) return world.sheet();
       for (const [id, v] of j.props || []) { if (!OWN.test(id) || !v) continue; const same = [...S.props].find(([, o]) => o.parts === v.parts && o.name === v.name), k = same ? same[0] : freeProp(used); to[id] = k || '.'; if (k && !same) { used.add(k); docs.push(['props', k, { name: String(v.name || 'My prop'), parts: String(v.parts || ''), way: v.way || 0 }]); } }
       for (const q of docs) if (q[0] === 'map') q[2] = { d: String(q[2].d || '').replace(/(..)([A-Z0-9])(.)|(....)/gs, (m, a, p, b) => p ? a + (to[p] || '.') + b : m) };
       if (Array.isArray(j.world) && j.world.length) { for (const [id, v] of j.world) if (good(id, v)) docs.push(['world', id, v]); for (const id of S.world.keys()) if (!docs.some(q => q[0] === 'world' && q[1] === id)) docs.push(['world', id, null]); }
-      if (every) { openScene(''); const have = new Set(docs.map(q => q[0] + '/' + q[1])); for (const c of [...KEYS, 'scenes']) for (const id of A[c].keys()) if ((c === 'scenes' ? id !== 'here' : id.includes('~')) && !have.has(c + '/' + id)) docs.push([c, id, null]); }
+      if (Array.isArray(j.book)) { for (const [id, v] of j.book) if (good(id, v)) docs.push(['book', id, v]); for (const id of S.book.keys()) if (!docs.some(q => q[0] === 'book' && q[1] === id)) docs.push(['book', id, null]); } if (every) { openScene(''); const have = new Set(docs.map(q => q[0] + '/' + q[1])); for (const c of [...KEYS, 'scenes']) for (const id of A[c].keys()) if ((c === 'scenes' ? id !== 'here' : id.includes('~')) && !have.has(c + '/' + id)) docs.push([c, id, null]); }
       replaceAll(docs); dlg.close(); toast('File opened. Undo brings the old one back.');
     } catch { toast('That file is not a saved sheet.'); }
   };
   const part = sc => Object.fromEntries(KEYS.map(c => [c, [...A[c]].filter(([id]) => sc ? id.startsWith(sc + '~') : !id.includes('~')).map(([id, v]) => [sc ? id.slice(sc.length + 1) : id, v])]));
-  const data = () => { const sc = [...S.scenes].filter(([id]) => id !== 'here'); return JSON.stringify({ app: 'pencilkeep', v: 1, ...part(''), props: [...S.props], world: [...S.world], scenes: sc, maps: Object.fromEntries(sc.filter(([id]) => id !== 'main').map(([id]) => [id, part(id)])) }); };
+  const data = () => { const sc = [...S.scenes].filter(([id]) => id !== 'here'); return JSON.stringify({ app: 'pencilkeep', v: 1, ...part(''), props: [...S.props], world: [...S.world], book: [...S.book], scenes: sc, maps: Object.fromEntries(sc.filter(([id]) => id !== 'main').map(([id]) => [id, part(id)])) }); };
   const copyOnly = window.claude?.use && !downloads, fileName = () => { const d = new Date(), two = n => String(n).padStart(2, '0'); return `pencilkeep-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`; }; const save = el('button', { textContent: copyOnly ? 'Copy sheet data' : 'Save to a file', onclick: async () => { try { const name = fileName(); if (await share.give(name, data())) { dlg.close(); toast(`Saved as ${name}. Look in your downloads.`); } } catch (e) { if (e?.code !== 'declined') toast('Could not save the sheet here.'); } } });
-  const keys = [['1 to 9', 'Pick a tool'], ['Esc', 'Cancel an attack or a measurement'], ['Right-drag, Q, E', 'Turn the view'], ['T', 'Look straight down'], ['C', 'Cutaway walls on or off'], ['W A S D', 'Slide the paper'], ['Arrow keys', 'Move the selected mini'], ['R', 'Turn the next prop'], ['N', 'Next turn'], ['M', 'World map or battle map'], ['L', 'List of battle maps'], ['Ctrl+Z', 'Undo']];
+  const keys = [['1 to 9', 'Pick a tool'], ['Esc', 'Cancel an attack or a measurement'], ['Right-drag, Q, E', 'Turn the view'], ['T', 'Look straight down'], ['C', 'Cutaway walls on or off'], ['W A S D', 'Slide the paper'], ['Arrow keys', 'Move the selected mini'], ['R', 'Turn the next prop'], ['N', 'Next turn'], ['B', 'Adventure binder'], ['M', 'World map or battle map'], ['L', 'List of battle maps'], ['Ctrl+Z', 'Undo']];
   openDlg(el('h2', { textContent: 'Sheet' }), el('p', { textContent: `Start this battle map afresh. It replaces the map and minis${solo() ? '' : ' for everyone'}, and Undo brings them back.` }), el('div', { className: 'row' }, ...Object.values(SHEETS).map(s => el('button', { textContent: s.name, onclick: () => { replaceAll(s.make()); dlg.close(); } }))),
-    el('p', { textContent: 'Or have a new one drawn:' }), el('div', { className: 'row' }, ...Object.entries(MAP_KINDS).map(([k, l]) => el('button', { textContent: l, onclick: () => { const g = sketchBattle(k, 'g', Math.floor(Math.random() * 1e9)); replaceAll([...sheetDocs(g.cells), ['table', 'state', { v: 1, round: 1, turn: '' }]]); dlg.close(); } }))), el('p', { textContent: 'Saving keeps every battle map, the world map and your own props in one file.' }),
+    el('p', { textContent: 'Or have a new one drawn:' }), el('div', { className: 'row' }, ...Object.entries(MAP_KINDS).map(([k, l]) => el('button', { textContent: l, onclick: () => { const g = sketchBattle(k, 'g', Math.floor(Math.random() * 1e9)); replaceAll([...sheetDocs(g.cells), ['table', 'state', { v: 1, round: 1, turn: '' }]]); dlg.close(); } }))), el('p', { textContent: 'Saving keeps your binder, every battle map, the world map and your own props in one file.' }),
     el('p', {}), el('div', { className: 'row' }, save, el('button', { textContent: 'Open a file', onclick: () => file.click() }), file, el('button', { textContent: 'Rub out all pencil', onclick: () => { if (S.ink.size) change([...S.ink.keys()].map(id => ['ink', id, null])); dlg.close(); } })),
     el('h2', { textContent: 'Keys', style: 'margin-top:18px;font-size:22px' }), el('dl', { className: 'keys' }, ...keys.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])), srd(), el('button', { textContent: 'Close', onclick: () => dlg.close() }));
 };
@@ -1052,7 +1052,7 @@ const topRow = document.querySelector('.top'), topRo = new ResizeObserver(() => 
 const world = makeWorld({ S, $, el, svg, pick, swatch, tip, clamp, num, uid, rgb, toast, change, goTo, drawOpts, openDlg, dlg, calm, R: () => R, gm: () => gm, solo, base: () => baseMesh, dirty: () => { dirty = true; }, pad: padMesh, savedCam: k => mem.get(k, null),
   maps: { ok: id => id === 'main' || (SCENE.test(id || '') && S.scenes.has(id)), open: id => openScene(id === 'main' ? '' : id), take: id => takeParty(id === 'main' ? '' : id), make: site => newMap(site) } });
 const cams = { on: null, off: null };
-const share = makeShare({ A, el, num, tok, uid, dlg, openDlg, toast, change, world, atlas, cell, ownProp, freeProp, fullId, nameOf: sc => nameOf(sc), openScene, pieceAt, PROPS, MATS, R: () => R, board: () => [X0, Z0, W, H], tokens: () => tokens, downloads: () => downloads, choose: id => { sel = id; setTool('move'); focusTok(byId(id)); drawCardPanel(); drawOrder(); }, take: id => { O.prop = id; setTool('props'); } }); function atlas(on) { // swap between the two maps; each keeps its own camera
+const share = makeShare({ A, el, num, tok, uid, dlg, openDlg, toast, change, world, atlas, cell, ownProp, freeProp, fullId, nameOf: sc => nameOf(sc), openScene, pieceAt, PROPS, MATS, R: () => R, board: () => [X0, Z0, W, H], tokens: () => tokens, downloads: () => downloads, choose: id => { sel = id; setTool('move'); focusTok(byId(id)); drawCardPanel(); drawOrder(); }, take: id => { O.prop = id; setTool('props'); } }); const binder = makeBinder({ S, el, num, uid, toast, change, solo, gm: () => gm, lastStep: () => undoS.at(-1), storeNow: () => { if (sync.mode === 'local') sync.store(); }, maps: () => ['main', ...[...S.scenes.keys()].filter(k => k !== 'here' && k !== 'main')].map(k => [k, nameOf(k === 'main' ? '' : k)]), mapOk: id => id === 'main' || S.scenes.has(id), places: () => world.places(), openMap: id => { atlas(false); openScene(id === 'main' ? '' : id); }, takeParty: id => takeParty(id === 'main' ? '' : id), findPlace: id => { atlas(true); world.find(id); }, newMap: page => newMap(null, page) }); function atlas(on) { // swap between the two maps; each keeps its own camera
   if (on === world.on) return; cancelAct(); camGoal = null; aim = null; rule = null; clearTimeout(lim.t); cams[world.on ? 'on' : 'off'] = R.cam;
   R.cam = cams[on ? 'on' : 'off'] || { x: 18, z: 14, yaw: .35, pitch: .9, dist: 34, ...mem.get(on ? 'wcam' : scene ? 'cam-' + scene : 'cam', {}) };
   document.body.classList.toggle('world', on); $('atlasT').textContent = on ? 'Battle map' : 'World map'; canvas.setAttribute('aria-label', on ? 'The world map. Tap a hex to choose it.' : 'The tabletop.'); $('topv').setAttribute('aria-pressed', R.cam.pitch > 1.4);
@@ -1090,11 +1090,11 @@ function takeParty(sc) {
   }
   change([...list, call(sc)]); goTo({ x: gate[0], z: gate[1] - 2, dist: Math.min(R.cam.dist, 26) }); toast(who.length ? `${who.length} ${who.length > 1 ? 'heroes walk' : 'hero walks'} into ${nameOf(sc)}.${solo() ? '' : ' Everyone\'s view moves too.'}` : solo() ? `No heroes to bring, so here is ${nameOf(sc)}.` : `Everyone looks at ${nameOf(sc)}.`);
 }
-function newMap(site) { // choose what the new map looks like; site is the place it belongs to, if any
+function newMap(site, page) { // choose what the new map looks like; site is the place it belongs to, if any
   const land = site?.land || 'g', fits = !site ? null : MAP_KINDS[site.k] ? site.k : 'village', unused = [...['main'], ...[...S.scenes.keys()].filter(k => k !== 'here' && k !== 'main')].filter(k => !siteOf(k === 'main' ? '' : k));
-  const link = id => site ? world.link(site.id, id) : [], b = (t, f) => el('button', { textContent: t, onclick: () => { dlg.close(); f(); } });
-  const make = (kind, l = land) => { const id = 'm' + uid(), g = kind === 'blank' ? { cells: blankCells(N * N), en: [12, 22] } : sketchBattle(kind, l, Math.floor(Math.random() * 1e9)), count = [...S.scenes.keys()].filter(k => k !== 'here' && k !== 'main').length; change([...sheetDocs(g.cells).map(([c, k, v]) => [c, id + '~' + k, v]), ['table', id + '~state', { v: 1, round: 1, turn: '' }], ['scenes', id, { name: site ? site.name : `Battle map ${count + 2}`, en: g.en }], ...link(id)]); openScene(id); toast('Only you are looking at this map so far.'); };
-  openDlg(el('h2', { textContent: site ? `Battle map for ${site.name}` : 'New battle map' }), ...(site ? [el('p', { textContent: 'Have one drawn to suit the place and the land around it, then change it however you like.' }), el('div', { className: 'row' }, b('Draw one that fits', () => make(site.k in { village: 1, town: 1, city: 1, port: 1 } ? site.k : fits)), b('Blank paper', () => make('blank'))), el('p', { textContent: 'Or pick another kind:' })] : [el('div', { className: 'row' }, b('Blank paper', () => make('blank')))]),
+  const link = id => site ? world.link(site.id, id) : page ? page.link(id) : [], b = (t, f) => el('button', { textContent: t, onclick: () => { dlg.close(); f(); } });
+  const make = (kind, l = land) => { const id = 'm' + uid(), g = kind === 'blank' ? { cells: blankCells(N * N), en: [12, 22] } : sketchBattle(kind, l, Math.floor(Math.random() * 1e9)), count = [...S.scenes.keys()].filter(k => k !== 'here' && k !== 'main').length; change([...sheetDocs(g.cells).map(([c, k, v]) => [c, id + '~' + k, v]), ['table', id + '~state', { v: 1, round: 1, turn: '' }], ['scenes', id, { name: site ? site.name : page ? page.name.slice(0, 40) : `Battle map ${count + 2}`, en: g.en }], ...link(id)]); openScene(id); toast('Only you are looking at this map so far.'); };
+  openDlg(el('h2', { textContent: site || page ? `Battle map for ${(site || page).name}` : 'New battle map' }), ...(site ? [el('p', { textContent: 'Have one drawn to suit the place and the land around it, then change it however you like.' }), el('div', { className: 'row' }, b('Draw one that fits', () => make(site.k in { village: 1, town: 1, city: 1, port: 1 } ? site.k : fits)), b('Blank paper', () => make('blank'))), el('p', { textContent: 'Or pick another kind:' })] : [el('div', { className: 'row' }, b('Blank paper', () => make('blank')))]),
     el('div', { className: 'row' }, ...Object.entries(MAP_KINDS).map(([k, l]) => b(l, () => make(k)))), ...(site && unused.length ? [el('p', { textContent: 'Or use a map you already have:' }), el('div', { className: 'row' }, ...unused.map(k => b(nameOf(k === 'main' ? '' : k), () => { change(link(k)); toast(`${site.name} now opens that map.`); })))] : []), el('p', {}), el('button', { textContent: 'Cancel', onclick: () => dlg.close() }));
 }
 function openMaps() {
@@ -1125,5 +1125,5 @@ try {
   const f = document.fonts?.load ? Promise.race([document.fonts.load('80px "Patrick Hand"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   f.then(boot, boot).catch(e => { console.error(e); $('cover').textContent = 'Something went wrong while drawing the map.'; });
 } catch (e) { console.error(e); $('cover').textContent = 'This table needs WebGL 2. Try a current browser with graphics acceleration on.'; }
-window.vtt = { share, get ui() { return ui; }, sheet, S, A, world, openScene, takeParty, get scene() { return scene; }, atlas, get low() { return low; }, get indoor() { return indoor; }, buildBlocks, trueAt, heightAt, ownProp, change, planMove, strike, hurt, heal, budget, parseAttacks, nextTurn, setTok, get R() { return R; }, get tokens() { return tokens; }, get cells() { return cells; }, cell, get board() { return [X0, Z0, W, H]; }, roll, rollExpr, setTool, O }; // handy in the console
+window.vtt = { share, binder, get ui() { return ui; }, sheet, S, A, world, openScene, takeParty, get scene() { return scene; }, atlas, get low() { return low; }, get indoor() { return indoor; }, buildBlocks, trueAt, heightAt, ownProp, change, planMove, strike, hurt, heal, budget, parseAttacks, nextTurn, setTok, get R() { return R; }, get tokens() { return tokens; }, get cells() { return cells; }, cell, get board() { return [X0, Z0, W, H]; }, roll, rollExpr, setTool, O }; // handy in the console
 }

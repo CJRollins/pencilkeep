@@ -8,7 +8,7 @@ This is a plan, not a promise. Each stage is useful by itself, and the order can
 |---|---|---|
 | Now | One-screen tabletop: battle maps, world map, minis, props, 5.5e rules | Done |
 | 1. Share one thing | Hand a friend a map, mini, prop or monster | Mostly done |
-| 2. Adventure binder | Plan and run a whole adventure from one notebook | Large |
+| 2. Adventure binder | Plan and run a whole adventure from one notebook | Started |
 | 3. Box sets | Pack an adventure into one file with a cover | Medium |
 | 4. Character sheets | Sheets that players can make their own | Large |
 | 5. Shared tables | Everyone joins from their own device | Large |
@@ -38,7 +38,12 @@ Still to come:
 
 A notebook with tabs, in the same paper style.
 
+Working now:
+
 - **Chapters and scenes:** text to read aloud, secret notes, and a link to the battle map or place where each happens.
+
+Still to come:
+
 - **Encounters:** a prepared group of monsters that you set on the map with one tap, with a difficulty guide.
 - **People and monsters:** a library to reuse, with the free 5.5e monsters built in. Today, stats live only on each mini.
 - **Handouts:** letters, clues, pictures and treasure cards to show players.

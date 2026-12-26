@@ -57,6 +57,7 @@ label{color:var(--soft);font-size:15px}
     <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10q6 0 6 5t-6 5h-3"/></svg></button>
     <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10q-6 0-6 5t6 5h3"/></svg></button>
     <button id="sheets" aria-haspopup="dialog">Sheet</button>
+    <button id="bind" aria-expanded="false" aria-controls="binder" title="Plan your adventure (B)">Binder</button>
     <button id="who" title="Switch between what the game master sees and what players see">GM view</button>
     <button id="book" aria-expanded="true" title="Turn order, journal and rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h12v18H7zM4 7h5M4 12h5M4 17h5M12 8h4M12 12h4"/></svg><span>Notebook</span></button>
     <button id="more" aria-haspopup="dialog" aria-label="More"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
@@ -137,6 +138,24 @@ body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is
 #status{margin:8px 0 0;font-size:14px;color:var(--soft)}
 </style>
 
+<section id="binder" class="note" aria-label="Adventure binder" tabindex="-1" hidden></section>
+<style>
+/* The binder lies over the map: contents on the left, one ruled page on the right */
+#binder{position:fixed;left:98px;top:var(--top,74px);bottom:80px;width:min(860px,calc(100vw - 376px));z-index:4;display:grid;grid-template:minmax(0,1fr)/250px minmax(0,1fr);overflow:hidden;outline:0}#toast{z-index:7}
+#binder .list{overflow:auto;padding:14px 10px 14px 14px;border-right:2px solid var(--ink)}#binder ol{list-style:none;margin:0;padding:0}#binder li li{padding-left:12px}
+#binder .list button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;overflow-wrap:anywhere;line-height:1.2;padding:5px 9px}#binder .list button[aria-current]{background:var(--yellow);border-color:var(--ink)}
+#binder .cover{font:700 23px/1.1 var(--sketch)!important;margin-bottom:8px}#binder .chap{font:700 19px/1.15 var(--sketch)!important;margin-top:8px}#binder .list b{display:block;padding:12px 9px 4px;font-weight:400;color:var(--soft)}
+#binder .list small{display:block;font-size:14px;color:var(--soft)}#binder .list .plus{color:var(--blue);font-size:16px}@media(hover:hover){#binder .list button:not([aria-current]):hover{background:#eef5fb}}
+#binder .page{overflow:auto;overscroll-behavior:contain;padding:18px 26px 22px 46px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(90deg,transparent 29px,var(--red) 29px 30px,transparent 30px)}#binder .page>*{flex:none}
+#binder .page>label:not(:first-of-type){margin-top:12px}#binder .page p{margin:14px 0 8px;max-width:58ch}#binder label{font-size:16px;color:var(--ink)}#binder label small{font-size:14px;color:var(--soft)}
+#binder .big{font:700 28px/1.2 var(--sketch);padding-right:70px}#binder textarea{display:block;font-size:18px;line-height:1.45;padding:9px 12px;border:2px solid var(--soft);border-radius:4px 10px 5px 9px;background:#fff;resize:none;overflow:hidden}#binder .aloud{background:#fff5c9;font-size:20px}
+#binder select{border:2px solid var(--ink);border-radius:var(--wob);background:var(--paper);padding:4px 10px;min-height:42px}#binder .page .row{margin-top:6px}#binder .main{background:var(--yellow)}#binder .page .row:last-child{margin-top:18px}
+#binder .shut{position:absolute;right:26px;top:12px}#binder .back{display:none}
+@media(max-width:840px){.bar button{padding:4px 6px}h1{font-size:21px}}@media(max-width:1180px){#binder{right:12px;width:auto}}@media(max-width:820px){#binder{grid-template-columns:200px minmax(0,1fr)}}
+.mob #binder{left:6px;right:6px;width:auto;bottom:6px;z-index:6;grid-template-columns:minmax(0,1fr)}.mob #binder .list{border:0;padding-top:60px}.mob #binder .page{padding:14px 14px 22px 34px;background-size:100% 100%;background:linear-gradient(90deg,transparent 21px,var(--red) 21px 22px,transparent 22px)}
+.mob #binder[data-side=list] .page,.mob #binder[data-side=page] .list{display:none}.mob #binder .back{display:block;align-self:flex-start;margin-bottom:6px}.mob #binder .big{padding-right:2px}.mob #binder .list button{min-height:46px}.mob.typing #binder{bottom:calc(var(--kb) + 6px)}
+</style>
+
 <div id="chips"></div>
 <button id="diceb" class="note" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5.500v9L12 22l-9-5.500v-9zM12 7l5 8H7zM12 2v5M3 7.500L7 15M21 7.500L17 15M12 22v-7"/></svg>Dice</button>
 <form id="dice" class="note" aria-label="Dice">
@@ -176,7 +195,7 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 .mob{--dock:66px;--kb:0px}
 .mob .shop{grid-template:"v" "c" "n"/minmax(0,1fr)}.mob .bench{position:sticky;top:-18px;z-index:1;background:var(--paper);padding-bottom:6px}.mob #shop{height:32vh}.mob .bench p{font-size:14px}
 .mob .top{top:6px;left:6px;right:6px;gap:6px;--claude-height:36px}.mob h1{flex:1 1 0;min-width:96px;max-width:none;font-size:19px;padding:12px 12px 11px;margin:0}.mob #where::after{top:5px}
-.mob :is(#redo,#sheets,#who,#atlas span,#book span){display:none}.mob :is(#atlas,#book) svg{display:block}.mob #atlas{width:48px;padding:0;display:grid;place-items:center;min-height:46px}
+.mob :is(#redo,#sheets,#bind,#who,#atlas span,#book span){display:none}.mob :is(#atlas,#book) svg{display:block}.mob #atlas{width:48px;padding:0;display:grid;place-items:center;min-height:46px}
 .mob .bar{padding:1px;gap:0}.mob .bar button{width:44px;min-height:42px;padding:0;display:grid;place-items:center}.mob #more{display:grid}
 .mob :is(#tools,#wtools){top:auto;left:6px;right:70px;bottom:6px;height:58px;max-height:none;display:flex;gap:1px;padding:3px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),rgba(0,0,0,.35))}
 .mob :is(#tools,#wtools)::-webkit-scrollbar{display:none}.mob :is(#tools,#wtools) button{flex:none;width:58px;height:48px;padding:2px 0;font-size:13px}
@@ -210,6 +229,7 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 <script src="maps.js"></script>
 <script src="world.js"></script>
 <script src="share.js"></script>
+<script src="binder.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
