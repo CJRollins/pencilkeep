@@ -13,4 +13,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm test
+      - run: npm test 2>&1 | tee result.txt
+        shell: bash
+      # Show what went wrong on the run's own page, where it can be read without signing in.
+      - if: failure()
+        shell: bash
+        run: |
+          text=$(sed -n '/failing tests:/,$p' result.txt | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Failing checks::${text:-No failing check was listed.}"

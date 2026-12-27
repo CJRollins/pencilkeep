@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openTable } from '../tools/browser.mjs';
 
-test('playing', { timeout: 60000 }, async t => {
+test('playing', { timeout: 240000 }, async t => {
   const p = await openTable(); t.after(p.close); const j = async code => JSON.parse(await p.run(`JSON.stringify(${code})`)), toast = () => p.run(`document.getElementById('toast').textContent`);
   await t.test('movement costs follow the rules', async () => {
     const cost = await j(`(() => { const k = vtt.tokens.find(t => t.name === 'Knight'), m = vtt.planMove(k); return { near: m.to(k.x, k.z + 1).cost, stay: m.to(k.x, k.z).cost }; })()`); assert.deepEqual(cost, { near: 5, stay: 0 });

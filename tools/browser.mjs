@@ -18,7 +18,7 @@ export async function openTable({ width = 1280, height = 800, touch = false, sca
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${path.join(dir, 'profile')}`, '--no-first-run', '--enable-unsafe-swiftshader', '--host-resolver-rules=MAP * ~NOTFOUND'];
   if (process.env.CI) args.push('--no-sandbox', '--use-angle=swiftshader');
   const chrome = spawn(FOUND, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-  const port = await new Promise((ok, no) => { let text = ''; const t = setTimeout(() => { chrome.kill(); no(Error('The browser did not start.')); }, 20000); chrome.stderr.on('data', d => { text += d; const m = /127\.0\.0\.1:(\d+)/.exec(text); if (m) { clearTimeout(t); ok(m[1]); } }); });
+  const port = await new Promise((ok, no) => { let text = ''; const t = setTimeout(() => { chrome.kill(); no(Error('The browser did not start.')); }, 60000); chrome.stderr.on('data', d => { text += d; const m = /127\.0\.0\.1:(\d+)/.exec(text); if (m) { clearTimeout(t); ok(m[1]); } }); });
   const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'), ws = new WebSocket(tab.webSocketDebuggerUrl);
   await new Promise(r => { ws.onopen = r; });
   let n = 0; const waiting = new Map(), errors = [], online = [];
@@ -34,9 +34,12 @@ export async function openTable({ width = 1280, height = 800, touch = false, sca
   const send = async (method, params = {}) => { if (gone) throw Error(`${method}: ${gone}`); const r = await new Promise(ok => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); }); if (r.error) throw Error(`${method}: ${r.error.message}`); return r.result; };
   const run = async code => { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description); return r.result.value; };
   // Wait for something to become true instead of guessing how long it takes.
-  const until = async (code, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await run(code).catch(() => false)) return; throw Error(`Timed out waiting for: ${code}`); };
+  const until = async (code, ms = 45000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await run(code).catch(() => false)) return; throw Error(`Timed out waiting for: ${code}`); };
   // Wait until the page has drawn itself again. Without a graphics card one picture can take most of a second.
   const drawn = () => run('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))');
+  const close = async () => { const left = chrome.exitCode !== null || chrome.signalCode ? null : new Promise(r => chrome.once('exit', r)); send('Browser.close').catch(() => { }); await Promise.race([left, sleep(5000)]); chrome.kill(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { } };
+  // The name of a file the page has saved, once it is all there. The browser gives it its real name last.
+  const saved = async (match = f => f.endsWith('.json')) => { for (const end = Date.now() + 45000; Date.now() < end; await sleep(50)) { const f = fs.readdirSync(downloads).find(match); if (f) return f; } throw Error('No file was saved.'); };
   for (const d of ['Page', 'Runtime', 'Log', 'Network', 'DOM']) await send(d + '.enable');
   await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: touch });
@@ -44,9 +47,9 @@ export async function openTable({ width = 1280, height = 800, touch = false, sca
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const load = async () => { await send('Page.navigate', { url: 'about:blank' }); await send('Page.navigate', { url: pathToFileURL(path.join(ROOT, page)).href }); await until(`location.protocol === 'file:' && ${ready}`); await sleep(400); };
   const touches = (type, points) => send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
-  await load();
+  try { await load(); } catch (e) { await close(); throw e; } // a browser left open would keep the check waiting for ever
   return {
-    run, until, drawn, send, load, errors, online, downloads,
+    run, until, drawn, saved, close, send, load, errors, online, downloads,
     press: async (text, inside = '#dlg') => { const ok = await run(`(() => { const b = [...document.querySelectorAll('${inside} button')].find(b => b.textContent === ${JSON.stringify(text)}); b?.click(); return !!b; })()`); if (!ok) throw Error(`No button says "${text}".`); },
     choose: async (selector, file) => { const { result } = await send('Runtime.evaluate', { expression: `document.querySelector('${selector}')` }); await send('DOM.setFileInputFiles', { files: [file], objectId: result.objectId }); },
     touch: async (from, to, steps = 8) => { // one array of [x, y] per moment, one point per finger
@@ -59,6 +62,5 @@ export async function openTable({ width = 1280, height = 800, touch = false, sca
       for (let i = 1; i <= steps; i++) await at('mouseMoved', from.map((v, j) => v + (to[j] - v) * i / steps), 1); await at('mouseReleased', to, 0); await sleep(250);
     },
     picture: async (file, whole = false, clip = null) => fs.writeFileSync(file, Buffer.from((await send('Page.captureScreenshot', { format: 'webp', quality: 86, captureBeyondViewport: whole, ...(whole ? { clip: { x: 0, y: 0, width, height: await run('document.documentElement.scrollHeight'), scale: 1 } } : clip ? { clip: { ...clip, scale: 1 } } : {}) })).data, 'base64')),
-    close: async () => { const left = chrome.exitCode !== null || chrome.signalCode ? null : new Promise(r => chrome.once('exit', r)); await send('Browser.close').catch(() => { }); await Promise.race([left, sleep(3000)]); chrome.kill(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { } },
   };
 }

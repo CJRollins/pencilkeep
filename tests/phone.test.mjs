@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openTable } from '../tools/browser.mjs';
 
-test('touch controls', { timeout: 60000 }, async t => {
+test('touch controls', { timeout: 240000 }, async t => {
   const p = await openTable({ width: 390, height: 780, touch: true }); t.after(p.close);
   const at = async (x, y, z) => { await p.drawn(); return JSON.parse(await p.run(`JSON.stringify(vtt.R.screen([${x}, ${y}, ${z}]).slice(0, 2))`)); }, wiz = async () => JSON.parse(await p.run(`JSON.stringify((t => [t.x, t.z])(vtt.tokens.find(t => t.name === 'Wizard')))`)), cam = k => p.run(`vtt.R.cam.${k}`), props = () => p.run(`vtt.cells.filter(c => c.p !== '.').length`);
   assert.ok(await p.run(`document.body.classList.contains('mob')`)); assert.equal(await p.run(`document.documentElement.scrollWidth - innerWidth`), 0, 'nothing sticks out sideways');

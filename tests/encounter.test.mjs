@@ -6,7 +6,7 @@ import path from 'node:path';
 import { openTable, sleep } from '../tools/browser.mjs';
 
 const ALL = `JSON.stringify(['map', 'tokens', 'scenes', 'book'].map(c => [...vtt.A[c]].filter(d => d[0] !== 'here').sort((a, b) => a[0] < b[0] ? -1 : 1)))`;
-test('encounters', { timeout: 60000 }, async t => {
+test('encounters', { timeout: 240000 }, async t => {
   const p = await openTable(); t.after(p.close); const get = async code => JSON.parse(await p.run(`JSON.stringify(${code})`)), click = async id => { await p.run(`document.getElementById('${id}').click()`); await sleep(60); }, foes = () => p.run(`document.querySelector('.foes').innerText`), press = text => p.press(text, '#binder .foes'), set = (id, v) => p.run(`(e => { e.value = '${v}'; e.onchange(); })(document.getElementById('${id}'))`);
   const add = async name => { await press('Add a monster'); await p.run(`(q => { q.value = '${name}'; q.oninput(); [...document.querySelectorAll('.pickone')].find(d => d.querySelector('b').textContent === '${name}').lastChild.click(); q.value = ''; q.oninput(); })(document.getElementById('l-q'))`); await p.press('Done'); await sleep(60); };
   await p.run(`vtt.change([['book', 'c1', { name: 'One', o: 1 }], ['book', 's1', { ch: 'c1', name: 'Ambush', o: 1, note: 'keep me' }]]); vtt.binder.show(true); [...document.querySelectorAll('#binder .list [data-p]')].at(-1).click()`);

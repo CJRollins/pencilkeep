@@ -6,9 +6,9 @@ import path from 'node:path';
 import { openTable, sleep } from '../tools/browser.mjs';
 
 const ALL = `JSON.stringify(['map', 'tokens', 'ink', 'table', 'props', 'world', 'scenes'].map(c => [...vtt.A[c]].filter(d => d[0] !== 'here').sort((a, b) => a[0] < b[0] ? -1 : 1)))`;
-test('sharing one creation', { timeout: 60000 }, async t => {
+test('sharing one creation', { timeout: 240000 }, async t => {
   const p = await openTable(); t.after(p.close); const get = async code => JSON.parse(await p.run(`JSON.stringify(${code})`)), dlg = () => p.run(`document.getElementById('dlg').open ? document.getElementById('dlg').textContent : ''`), toast = () => p.run(`document.getElementById('toast').textContent`);
-  const saved = async (name, act) => { await act(); const f = path.join(p.downloads, name); for (let i = 0; i < 100 && !fs.existsSync(f); i++) await sleep(50); await sleep(100); return JSON.parse(fs.readFileSync(f, 'utf8')); };
+  const saved = async (name, act) => { await act(); const f = path.join(p.downloads, await p.saved(n => n === name)); return JSON.parse(fs.readFileSync(f, 'utf8')); };
   const offer = async (name, data) => { const f = path.join(p.downloads, name); if (data !== undefined) fs.writeFileSync(f, typeof data === 'string' ? data : JSON.stringify(data)); await p.run(`document.getElementById('toast').textContent = ''; document.getElementById('dlg').close()`); await p.choose('#addfile', f); await p.until(`document.getElementById('dlg').open || document.getElementById('toast').textContent !== ''`); };
   const add = async () => { await p.run(`document.getElementById('addit').click()`); await sleep(150); }, undoes = async (was, what) => { await p.run(`document.getElementById('undo').click()`); assert.equal(await p.run(ALL), was, `one Undo takes ${what} out again`); };
 

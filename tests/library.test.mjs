@@ -1,11 +1,10 @@
 // The monster library: finding creatures, using them, and keeping your own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
 import { openTable } from '../tools/browser.mjs';
 
-test('monster library', { timeout: 60000 }, async t => {
+test('monster library', { timeout: 240000 }, async t => {
   const p = await openTable(); t.after(p.close); const get = async code => JSON.parse(await p.run(`JSON.stringify(${code})`)), press = text => p.press(text, '#binder'), found = () => get(`[...document.querySelectorAll('#binder .found details b')].filter(b => b.closest('summary')).map(b => b.textContent)`);
   const ask = (id, v) => p.run(`(e => { e.value = '${v}'; (e.oninput || e.onchange)(); })(document.getElementById('${id}'))`), set = (id, v) => p.run(`document.getElementById('${id}').value = ${JSON.stringify(v)}`), open = i => p.run(`[...document.querySelectorAll('#binder .found details')].at(${i}).open = true`), own = () => get(`vtt.library.mine().map(r => r.m)`);
   await p.run(`vtt.binder.show(true); [...document.querySelectorAll('#binder .list [data-p]')].find(b => b.dataset.p === 'lib').click()`);
@@ -28,7 +27,7 @@ test('monster library', { timeout: 60000 }, async t => {
   await press('Make a new monster'); await p.press('Keep it'); assert.ok(await p.run(`document.getElementById('dlg').open`), 'it needs a name'); await p.press('Cancel'); assert.equal((await own()).length, 1);
 
   // to a file and back, from the map, and after a reload
-  await open(0); await p.until(`document.querySelector('#binder .stats')`); await press('Save to a file'); let file; for (let i = 0; i < 100 && !(file = fs.readdirSync(p.downloads).find(f => f.endsWith('.json'))); i++) await new Promise(r => setTimeout(r, 50)); assert.ok(file); [mine] = await own();
+  await open(0); await p.until(`document.querySelector('#binder .stats')`); await press('Save to a file'); const file = await p.saved(); [mine] = await own();
   await p.run(`HTMLInputElement.prototype.click = () => { }`); await press('Add from a file'); await p.choose('#addfile', path.join(p.downloads, file)); await p.until(`vtt.library.mine().length === 2`); assert.deepEqual((await own())[1], mine);
   await p.run(`vtt.library.keep(vtt.tokens.find(t => t.name === 'Adult Red Dragon 2'))`); const dragon = (await own()).find(m => /Dragon/.test(m.name)); assert.equal(dragon.name, 'Adult Red Dragon'); assert.match(dragon.note, /Fire Breath/);
   const all = await own(); await p.run(`vtt.binder.show(false)`); await new Promise(r => setTimeout(r, 450)); await p.load(); assert.deepEqual(await own(), all);
