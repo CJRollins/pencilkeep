@@ -34,14 +34,14 @@ function makeLibrary(x) {
     const words = ask.q.toLowerCase().split(/\s+/).filter(Boolean), band = BANDS.find(b => b[0] === ask.cr);
     return list.filter(r => (!ask.kind || r.type === ask.kind) && (!band || (r.m.cr && crNum(r.m.cr) >= band[1] && crNum(r.m.cr) <= band[2])) && words.every(w => `${r.m.name} ${r.kind}`.toLowerCase().includes(w)));
   }
-  function browse(use) { // with `use` it is a picker for a scene, without it the library's own page
+  function browse(use, verb = 'Add') { // with `use` it is a picker for a scene, without it the library's own page
     const box = el('div', { className: 'lib' }), out = el('div', { className: 'found' }), got = new Map(); let most = STEP, key = '';
     const q = el('input', { type: 'search', id: 'l-q', placeholder: 'Search by name or kind', ariaLabel: 'Search monsters', value: ask.q, maxLength: 40, oninput: () => { ask.q = q.value; most = STEP; draw(); } });
     const pick = (k, id, first, list) => { const s = el('select', { id, ariaLabel: first, onchange: () => { ask[k] = s.value; most = STEP; draw(); } }, el('option', { value: '', textContent: first }), ...list.map(([v, t]) => el('option', { value: v, textContent: t }))); s.value = ask[k]; return s; };
     function card(r) {
       const { m } = r, name = el('span', {}, el('b', { textContent: m.name }), el('small', { textContent: `${m.cr ? `CR ${m.cr}` : 'No CR'}  ·  ${r.kind}` })), d = el('details', {}, el('summary', {}, pic(m), name));
       d.addEventListener('toggle', () => { if (!d.open || d.childElementCount > 1) return; d.append(...(use ? [] : [acts(r)]), sheet(m)); });
-      if (!use) return d; const b = btn(got.has(r.id) ? `Added ${got.get(r.id)}` : 'Add', () => { if (!use(m)) return; got.set(r.id, (got.get(r.id) || 0) + 1); b.textContent = `Added ${got.get(r.id)}`; }, { ariaLabel: `Add ${m.name}` }); return el('div', { className: 'pickone' }, d, b);
+      if (!use) return d; const b = btn(got.has(r.id) ? `Added ${got.get(r.id)}` : verb, () => { if (!use(m)) return; got.set(r.id, (got.get(r.id) || 0) + 1); b.textContent = `Added ${got.get(r.id)}`; }, { ariaLabel: `${verb} ${m.name}` }); return el('div', { className: 'pickone' }, d, b);
     }
     const acts = ({ id, own, m }) => row(btn('Set on the map', () => { x.hide(); share.put(m); }), ...(own ? [btn('Change', () => edit(id, m)), btn('Copy', () => edit('', { ...m, name: `${m.name} copy`.slice(0, 40) })), btn('Save to a file', () => share.saveItem(m)), btn('Throw away', () => { change([['book', id, null]]); toast(`${m.name} thrown away. Undo brings it back.`); })] : [btn('Make my own version', () => edit('', { ...m, note: text(m), sb: '' }))]));
     function draw() {

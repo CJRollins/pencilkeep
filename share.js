@@ -77,7 +77,7 @@ function makeShare(x) {
     list.sort((a, b) => a[2] - b[2]); return list.find(([q, z]) => clear(q, z, s, full)) || list.find(([q, z]) => q + s <= X + W && z + s <= Z + H);
   }
   const ADD = {
-    mini({ item }) { if (x.world.on) x.atlas(false); const [q, z] = freeSpot(item.s), id = uid(), names = new Set(x.tokens().map(t => t.name)); let name = item.name; for (let i = 2; names.has(name); i++) name = `${item.name.slice(0, 36)} ${i}`; item = { ...item, name }; x.change([['tokens', id, { ...item, x: q, z }]]); x.choose(id); toast(`${item.name} joins the map. Undo takes it off again.`); },
+    mini({ item, extra, also = [] }) { if (x.world.on) x.atlas(false); const [q, z] = freeSpot(item.s), id = uid(), names = new Set(x.tokens().map(t => t.name)); let name = item.name; for (let i = 2; names.has(name); i++) name = `${item.name.slice(0, 36)} ${i}`; item = { ...item, name }; x.change([...also, ['tokens', id, { ...item, ...extra, x: q, z }]]); x.choose(id); toast(`${item.name} joins the map. Undo takes it off again.`); },
     prop({ item }) { const f = fit([['A', item]]); if (f.lost) return toast('Your tray is full. Throw one of your own props away first.'); if (f.docs.length) x.change(f.docs); if (x.world.on) x.atlas(false); x.take(f.to.A); toast(f.docs.length ? `${item.name} is in your props tray. Tap a square to set it down.` : `You already have ${item.name}. Tap a square to set it down.`); },
     map({ name, item }) {
       const id = 'm' + uid(), f = fit(item.props), at = (c, k, v) => [c, id + '~' + k, v], d = s => s.replace(/(..)(.)(.)/gs, (m, a, p, b) => a + (LETTER.test(p) ? f.to[p] || '.' : p) + b);
@@ -110,5 +110,5 @@ function makeShare(x) {
   let want = null; const input = el('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'addfile', onchange: async () => {
     const f = input.files[0]; if (!f) return; let j = null; try { if (f.size < 8e6) j = JSON.parse(await f.text()); } catch { } input.value = ''; const f_ = want; want = null; if (!f_) return open(j); try { const c = clean(j); if (c.kind !== 'mini') bad('Choose a file that holds a mini.'); f_(c.item); } catch (e) { toast(e.told ? e.message : 'That file could not be read.'); }
   } }); document.body.append(input);
-  return { give, open, put: m => ADD.mini({ item: cleanMini(m) }), saveItem: m => save('mini', m.name, m), saveMini, saveProp, saveMap, cleanMini, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
+  return { give, open, put: (m, extra, also) => ADD.mini({ item: cleanMini(m), extra, also }), saveItem: m => save('mini', m.name, m), saveMini, saveProp, saveMap, cleanMini, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
 }

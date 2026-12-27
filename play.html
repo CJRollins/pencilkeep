@@ -163,6 +163,7 @@ body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is
 .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.who input{width:62px}.foes .tip{color:var(--red)}.foes p b{font-weight:400;font-size:20px;color:var(--blue)}
 .gauge{position:relative;height:18px;margin:4px 0 24px;border:2px solid var(--ink);border-radius:var(--wob);background:#fff}.gauge i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--g) 0 4px,transparent 4px 6px);border-radius:inherit}.gauge{--g:#5c9e47}.gauge.s1{--g:#efb32f}.gauge.s2{--g:#ea7d2c}.gauge.s3{--g:#d8443c}
 .gauge span{position:absolute;top:-2px;height:22px;border-left:2px solid var(--ink);font-size:14px;line-height:1;padding-top:23px;transform:translateX(-1px);width:0;display:flex;justify-content:center;white-space:nowrap}
+.folk{display:grid;gap:8px;margin-top:14px}.folk h3{font:700 22px/1.1 var(--sketch);margin:0}#binder .folk p{margin:0}#binder .page .folk .row{margin:0}#binder .folk ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.folk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center}.folk li.noface{grid-template-columns:minmax(0,1fr) auto}.folk li canvas,span.noface{width:44px;height:55px}span.noface{display:grid;place-items:center;border:2px dashed var(--soft);border-radius:8px;color:var(--soft);font-size:22px}.folk li small{display:block;font-size:14.5px;color:var(--soft);overflow-wrap:anywhere}.folk select{justify-self:start;max-width:100%}#binder .up{align-self:flex-start;margin-bottom:8px}.mob .folk li:not(.noface)>.row{grid-column:2/-1}
 #binder .shut{position:absolute;right:26px;top:12px}#binder .back{display:none}
 @media(max-width:840px){.bar button{padding:4px 6px}h1{font-size:21px}}@media(max-width:1180px){#binder{right:12px;width:auto}}@media(max-width:820px){#binder{grid-template-columns:200px minmax(0,1fr)}}
 .mob #binder{left:6px;right:6px;width:auto;bottom:6px;z-index:6;grid-template-columns:minmax(0,1fr)}.mob #binder .list{border:0;padding-top:60px}.mob #binder .page{padding:14px 14px 22px 34px;background-size:100% 100%;background:linear-gradient(90deg,transparent 21px,var(--red) 21px 22px,transparent 22px)}
@@ -244,6 +245,7 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 <script src="share.js"></script>
 <script src="monsters.js"></script>
 <script src="library.js"></script>
+<script src="people.js"></script>
 <script src="encounter.js"></script>
 <script src="binder.js"></script>
 <script src="app.js"></script>

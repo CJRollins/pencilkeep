@@ -43,10 +43,11 @@ Working now:
 - **Chapters and scenes:** text to read aloud, secret notes, and a link to the battle map or place where each happens.
 - **Monster library:** all 330 creatures of the free 5.5e rules, and a place for your own.
 - **Encounters:** a prepared group of monsters that you set on the map with one tap, with a difficulty guide.
+- **People:** the villagers, villains and allies of your story, with who they are, what they want, their secrets, their mini
+  and the scenes they are in.
 
 Still to come:
 
-- **People:** the villagers, villains and allies of your story, with who they are and what they want.
 - **Handouts:** letters, clues, pictures and treasure cards to show players.
 - **Loose threads:** quests, clues and who knows what, with links between pages.
 - **Run it:** a session view with the current scene, its map, its encounter and your notes.

@@ -18,6 +18,7 @@ Line numbers match the files as copied on 24 December 2026.
 | [binder.js](binder.js) | The adventure binder: chapters, scenes, notes and map links | Saving text while it's being typed |
 | [monsters.js](monsters.js) | The 330 creatures of the free 5.5e rules, as data | Made by [tools/make-monsters.mjs](tools/make-monsters.mjs), so don't edit it by hand |
 | [library.js](library.js) | Finding monsters, reading their stats and keeping your own | Showing the same list as a page and as a picker |
+| [people.js](people.js) | The people of the adventure, their minis and their scenes | A link that is stored on one side only |
 | [encounter.js](encounter.js) | A scene's monsters, and setting them on its map | Finding clear floor for a whole group |
 | [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
@@ -129,6 +130,14 @@ The library, encounters, shared files and minis on a map all use the same cleane
 - **Free-rules monsters only remember a name.** Their text is looked up in [monsters.js](monsters.js), so 30 goblins don't store 30 copies of it.
 - **Your own monsters carry their text with them,** so a file you share is complete.
 - **About 20 drawings cover 330 creatures.** A drawing marks some parts with `*`, and those take the creature's colour. One dragon drawing makes all ten kinds.
+
+### 15. A person knows their scenes, but a scene doesn't know its people
+[people.js](people.js) stores the link on the person only. A scene finds its people by asking everyone.
+
+- **Why:** a link stored on both sides can disagree with itself. This way, removing a scene or a person never damages the other,
+  and Undo brings the link back.
+- **A person has one mini at a time.** The mini on the map remembers whose it is, so "Set on the map" for another scene moves
+  it, wounds and all, instead of making a double.
 
 ## What I would improve
 

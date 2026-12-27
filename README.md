@@ -19,6 +19,7 @@ browser that supports WebGL 2.
 ## What it does
 
 - **Adventure binder:** chapters and scenes with text to read aloud, secret notes and a link to the map where each one happens.
+- **People:** a page for everyone your players meet, with wishes, secrets, a mini and the scenes they appear in.
 - **Monster library:** search all 330 creatures of the free 5.5e rules, read their full stats, and make and keep your own.
 - **Encounters:** prepare monsters in a scene, see how hard the fight is by the 5.5e rules, and set them all on the map with one tap.
 - **Maps:** paint land, raise walls and hills, add props, or have a dungeon, village or castle drawn for you.
