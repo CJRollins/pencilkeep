@@ -1,7 +1,7 @@
 'use strict';
 /* The adventure binder: a cover page, chapters, and scenes with text to read aloud, secret notes and a link to where they happen.
    Everything lives in the 'book' collection, one document a page, so undo, saving and files work as for the rest of the table:
-   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o, foes: see encounter.js}. Your own monsters, k..., are looked after by library.js, and people, n..., by people.js. */
+   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o, foes: see encounter.js, view: see stage.js}. Your own monsters, k..., are looked after by library.js, and people, n..., by people.js. */
 function makeBinder(x) {
   const { S, el, num, uid, toast, change } = x, box = document.getElementById('binder'), str = (v, n = 40) => String(v ?? '').slice(0, n), LONG = 12000, AT = /^(m:(main|m[\w-]{3,40})|p:p[\w-]{1,40})$/;
   const B = { on: false }, FIXED = ['title', 'lib', 'who']; let page = 'title', built = '', live = [], pend = null, timer = 0, step = null;
@@ -59,12 +59,13 @@ function makeBinder(x) {
       const site = k === 'p' && x.places().find(p => p.id === to), map = k === 'm' ? to : site && x.mapOk(site.map) ? site.map : '', go = f => () => { B.show(false); f(); }, folk = x.people.section(id, kit, () => x.mapOf(doc(id)?.at)), [foes, tally] = x.encounter.section(id); live.push(tally);
       return [tag('Scene', 'b-name'), field(id, 'name', 'input', { className: 'big', placeholder: 'Name this scene' }), tag('Where it happens', 'b-at'), pickAt,
         row(...(here && map ? [btn('Open the map', go(() => x.openMap(map)), { className: 'main', title: 'Look without moving the heroes' }), btn('Take the party here', go(() => x.takeParty(map)))] : []), ...(here && site ? [btn('Show on the world map', go(() => x.findPlace(to)))] : []), ...(at && here ? [] : [btn('Make a new map for it', () => { flush(); x.newMap({ name: named(id, doc(id)), link: m => { B.show(false); return [['book', id, { ...doc(id), at: 'm:' + m }]]; } }); })])),
+        tag('Scene view', 'b-stage', 'A paper stage for scenes full of talk'), row(btn(cur.view ? 'Open the scene view' : 'Set up the scene view', () => { flush(); x.openStage(id); }, { id: 'b-stage' })),
         tag('Read aloud', 'b-read'), field(id, 'read', 'textarea', { className: 'aloud', min: 110, placeholder: 'What the players see, hear and smell' }), tag('Secret notes', 'b-note', secret()), field(id, 'note', 'textarea', { min: 130, placeholder: 'What is really going on, and what happens next' }), folk, foes, foot(id)];
     },
   };
   function draw() {
     if (!B.on) return; if (!FIXED.includes(page) && !doc(page)) page = page[0] === 'n' ? 'who' : 'title'; const all = read(), kind = FIXED.includes(page) ? page : page[0];
-    const key = JSON.stringify([page, kind === 's' ? [doc(page).at, spots(), x.places().map(p => p.map)] : kind === 'title' && !all.length]);
+    const key = JSON.stringify([page, kind === 's' ? [doc(page).at, !!doc(page).view, spots(), x.places().map(p => p.map)] : kind === 'title' && !all.length]);
     if (key !== built) { // a page is built once, then kept up to date, so a field being typed in is never replaced
       const had = box.contains(document.activeElement) ? document.activeElement.id : ''; built = key; live = []; box.querySelector('.page').replaceChildren(btn('Contents', () => { flush(); box.dataset.side = 'list'; }, { className: 'back' }), ...PAGE[kind](page)); if (had.startsWith('b-')) document.getElementById(had)?.focus({ preventScroll: true });
     }

@@ -18,9 +18,12 @@ function makePeople(x) {
     if (at && at.sc === sc) return x.pick(at.k.slice(at.k.indexOf('~') + 1));
     const { hp, cond, hid, tmp, exh } = at?.t || {}; share.put(at ? at.t : { ...p.m, name: p.name }, { who: id, ...(at ? { hp, cond, hid, tmp, exh } : {}) }, at ? [['tokens', at.sc ? at.k : '~' + at.k, null]] : []);
   }
-  function choose(id) { // take one of the library's minis, stats and all
-    const take = m => { set(id, { m: mini(m) }); dlg.close(); return true; };
+  function choose(id, then) { // take one of the library's minis, stats and all
+    const take = m => { set(id, { m: mini(m) }); dlg.close(); then?.(); return true; };
     openDlg(el('h2', { textContent: 'Choose a mini' }), library.browse(take, 'Choose')[0], el('div', { className: 'row' }, el('button', { textContent: 'Choose from a file', onclick: () => share.pickMini(take) }), el('button', { textContent: 'Cancel', onclick: () => dlg.close() })));
+  }
+  function dress(id, key) { // another picture with the same stats, also for the mini that already stands on a map
+    const p = read(id), at = where(id), as = { k: key, c: FIGS[key].c, art: '' }; change([['book', id, { ...doc(id), m: { ...p.m, ...as } }], ...(at ? [['tokens', at.sc ? at.k : '~' + at.k, { ...at.t, ...as }]] : [])]);
   }
   const face = p => p.m ? library.pic(p.m) : el('span', { className: 'noface', ariaHidden: 'true', textContent: '?' }), about = p => [p.role, p.mood].filter(Boolean).join('  ·  ');
 
@@ -39,7 +42,8 @@ function makePeople(x) {
     const mood = el('select', { id: 'b-mood', onchange: () => { const v = mood.value; k.flush(); set(id, { mood: v }); } }, opt('', 'Not decided'), ...MOODS.map(m => opt(m, m))); k.live(() => { mood.value = read(id)?.mood || ''; });
     const body = put(el('div', { className: 'folk' }), k, () => { const p = read(id); return [p?.m, where(id)?.k, x.scene()]; }, () => {
       const p = read(id), at = where(id), here = at && at.sc === x.scene(), spot = at && x.nameOf(at.sc); if (!p) return [];
-      return [el('h3', { textContent: 'Mini' }), ...(p.m ? [el('ul', {}, el('li', {}, face(p), el('div', {}, k.btn('Read the stats', () => library.read(p.m), { className: 'plain' }), el('small', { textContent: `AC ${p.m.ac}, HP ${p.m.max}${p.m.cr ? `, CR ${p.m.cr}` : ''}${at ? `. Stands on ${spot}` : ''}` })), el('div')))] : [el('p', { textContent: at ? `Stands on ${spot}.` : 'Choose a mini to set them on a map. A Commoner or a Noble will do for most villagers.' })]),
+      const wear = p.m && el('select', { id: 'n-face', ariaLabel: 'Their picture', onchange: () => { const v = wear.value; k.flush(); if (FIGS[v]) dress(id, v); } }, ...(p.m.art ? [opt('', 'Your drawing')] : []), ...Object.entries(FIGS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, f]) => opt(key, f.name))); if (wear) wear.value = p.m.art ? '' : p.m.k;
+      return [el('h3', { textContent: 'Mini' }), ...(p.m ? [el('ul', {}, el('li', {}, face(p), el('div', {}, k.btn('Read the stats', () => library.read(p.m), { className: 'plain' }), el('small', { textContent: `AC ${p.m.ac}, HP ${p.m.max}${p.m.cr ? `, CR ${p.m.cr}` : ''}${at ? `. Stands on ${spot}` : ''}` })), wear))] : [el('p', { textContent: at ? `Stands on ${spot}.` : 'Choose a mini to set them on a map. A Commoner or a Noble will do for most villagers.' })]),
         k.row(...(at ? [k.btn('Show on the map', () => bring(id, at.sc), { id: 'n-find', className: 'main' }), ...(here ? [] : [k.btn('Bring to the open map', () => bring(id, x.scene()), { id: 'n-bring' })])] : p.m ? [k.btn('Set on the map', () => bring(id, x.scene()), { id: 'n-put', className: 'main' })] : []), k.btn(p.m ? 'Choose another mini' : 'Choose a mini', () => { k.flush(); choose(id); }, { id: 'n-mini' }))];
     });
     const places = put(el('div', { className: 'folk' }), k, () => [read(id)?.in, k.read()], () => {
@@ -59,5 +63,5 @@ function makePeople(x) {
   }
   const of = t => { const id = S.tokens.get(t.id)?.who; return id && doc(id) ? id : ''; };
   function from(t) { const id = 'n' + uid(), name = t.name.replace(/ \d+$/, '') || t.name; change([['book', id, { name, role: '', mood: '', look: '', want: '', note: '', in: [], m: mini(S.tokens.get(t.id)) }], ['tokens', t.id, { ...S.tokens.get(t.id), who: id }]]); toast(`${name} has a page under People.`); return id; }
-  return { index, page, section, of, from, all };
+  return { index, page, section, of, from, all, read, choose };
 }

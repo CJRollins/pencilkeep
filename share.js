@@ -110,5 +110,5 @@ function makeShare(x) {
   let want = null; const input = el('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'addfile', onchange: async () => {
     const f = input.files[0]; if (!f) return; let j = null; try { if (f.size < 8e6) j = JSON.parse(await f.text()); } catch { } input.value = ''; const f_ = want; want = null; if (!f_) return open(j); try { const c = clean(j); if (c.kind !== 'mini') bad('Choose a file that holds a mini.'); f_(c.item); } catch (e) { toast(e.told ? e.message : 'That file could not be read.'); }
   } }); document.body.append(input);
-  return { give, open, put: (m, extra, also) => ADD.mini({ item: cleanMini(m), extra, also }), saveItem: m => save('mini', m.name, m), saveMini, saveProp, saveMap, cleanMini, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
+  return { give, open, put: (m, extra, also) => ADD.mini({ item: cleanMini(m), extra, also }), saveItem: m => save('mini', m.name, m), saveMini, saveProp, saveMap, cleanMini, cleanArt, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
 }

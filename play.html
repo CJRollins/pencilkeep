@@ -138,6 +138,20 @@ body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is
 #status{margin:8px 0 0;font-size:14px;color:var(--soft)}
 </style>
 
+<section id="stage" aria-label="Scene view" hidden></section>
+<style>
+/* The scene view covers the table: the sheet on the left, what goes on it on the right */
+#stage{position:fixed;inset:0;z-index:8;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 372px;background:var(--mat)}body.staged #toast{z-index:9}
+#stage .view{display:grid;place-items:center;padding:18px;overflow:hidden}#stage canvas#g-cv{display:block;background:var(--paper);border-radius:3px;box-shadow:4px 6px 0 rgba(15,40,55,.4);touch-action:none;cursor:grab}
+#stage .side{margin:12px 12px 12px 0;padding:12px 6px 0 14px;display:flex;flex-direction:column;gap:9px;min-height:0}#stage .side>*{flex:none}#stage .side .body{flex:1 1 0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:2px 10px 16px 2px}#stage .body>*{flex:none}#stage .body>span{color:var(--soft);font-size:16px;margin-top:4px}#stage p{margin:0}
+#stage .tabs{display:flex;gap:4px;padding-right:8px}#stage .tabs button{flex:1 1 auto;padding:2px 6px;font-size:16px}#stage .main{background:var(--yellow)}
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.tray.two{grid-template-columns:repeat(3,minmax(0,1fr))}.tray button{display:grid;justify-items:center;align-content:space-between;gap:3px;padding:5px 2px;font-size:13.5px;line-height:1.05;min-height:84px}.tray canvas{width:66px;height:52px}.tray.two canvas{width:92px;height:73px;margin:-16px 0 0}
+.picked{display:grid;gap:8px;padding:0 0 12px;border-bottom:1.5px dashed var(--soft)}.picked h3{font:700 22px/1.1 var(--sketch);margin:0;overflow-wrap:anywhere}.picked .row button{padding:3px 9px}.slide input{border:0;padding:0;accent-color:var(--blue)}.hue{display:flex;gap:8px;align-items:center;flex:1 1 130px}.hue input{width:44px;height:36px;flex:none;border:2px solid var(--ink);border-radius:8px;padding:2px}
+.cue{display:grid;gap:5px;font-size:16.5px;line-height:1.3;padding:8px 10px;background:#fff5c9;border-radius:4px 10px 5px 9px;overflow-wrap:anywhere;white-space:pre-line}.cue b{font-weight:400;color:var(--blue)}
+#stage .out{display:none;position:absolute;right:14px;top:12px;opacity:.35}#stage .out:is(:hover,:focus-visible){opacity:1}#stage.show{grid-template-columns:minmax(0,1fr)}#stage.show .side{display:none}#stage.show .out{display:block}#stage.show .view{padding:0}#stage.show #g-cv{cursor:default;outline:0}
+.mob #stage{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.mob #stage .view{padding:6px;height:calc((100vw - 12px)*9/16 + 12px)}.mob #stage .side{margin:0 6px 6px}.mob #stage .side .row button{min-height:42px}.mob #stage.show{grid-template:minmax(0,1fr)/minmax(0,1fr)}.mob #stage.show .view{height:auto;padding:0}.mob #stage .out{opacity:.7}
+@media(max-height:500px){.mob #stage{grid-template:minmax(0,1fr)/minmax(0,1fr) 300px}.mob #stage .view{height:auto}.mob #stage .side{margin:6px 6px 6px 0}}
+</style>
 <section id="binder" class="note" aria-label="Adventure binder" tabindex="-1" hidden></section>
 <style>
 /* The binder lies over the map: contents on the left, one ruled page on the right */
@@ -163,7 +177,7 @@ body.world :is(#tools,#tabT,#cutb),body.world .tag:not(.wt),body:not(.world) :is
 .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.who input{width:62px}.foes .tip{color:var(--red)}.foes p b{font-weight:400;font-size:20px;color:var(--blue)}
 .gauge{position:relative;height:18px;margin:4px 0 24px;border:2px solid var(--ink);border-radius:var(--wob);background:#fff}.gauge i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--g) 0 4px,transparent 4px 6px);border-radius:inherit}.gauge{--g:#5c9e47}.gauge.s1{--g:#efb32f}.gauge.s2{--g:#ea7d2c}.gauge.s3{--g:#d8443c}
 .gauge span{position:absolute;top:-2px;height:22px;border-left:2px solid var(--ink);font-size:14px;line-height:1;padding-top:23px;transform:translateX(-1px);width:0;display:flex;justify-content:center;white-space:nowrap}
-.folk{display:grid;gap:8px;margin-top:14px}.folk h3{font:700 22px/1.1 var(--sketch);margin:0}#binder .folk p{margin:0}#binder .page .folk .row{margin:0}#binder .folk ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.folk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center}.folk li.noface{grid-template-columns:minmax(0,1fr) auto}.folk li canvas,span.noface{width:44px;height:55px}span.noface{display:grid;place-items:center;border:2px dashed var(--soft);border-radius:8px;color:var(--soft);font-size:22px}.folk li small{display:block;font-size:14.5px;color:var(--soft);overflow-wrap:anywhere}.folk select{justify-self:start;max-width:100%}#binder .up{align-self:flex-start;margin-bottom:8px}.mob .folk li:not(.noface)>.row{grid-column:2/-1}
+.folk{display:grid;gap:8px;margin-top:14px}.folk h3{font:700 22px/1.1 var(--sketch);margin:0}#binder .folk p{margin:0}#binder .page .folk .row{margin:0}#binder .folk ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.folk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center}.folk li.noface{grid-template-columns:minmax(0,1fr) auto}.folk li canvas,span.noface{width:44px;height:55px}span.noface{display:grid;place-items:center;border:2px dashed var(--soft);border-radius:8px;color:var(--soft);font-size:22px}.folk li small{display:block;font-size:14.5px;color:var(--soft);overflow-wrap:anywhere}.folk select{justify-self:start;max-width:100%}#n-face{width:150px}#binder .up{align-self:flex-start;margin-bottom:8px}.mob .folk li:not(.noface)>.row{grid-column:2/-1}
 #binder .shut{position:absolute;right:26px;top:12px}#binder .back{display:none}
 @media(max-width:840px){.bar button{padding:4px 6px}h1{font-size:21px}}@media(max-width:1180px){#binder{right:12px;width:auto}}@media(max-width:820px){#binder{grid-template-columns:200px minmax(0,1fr)}}
 .mob #binder{left:6px;right:6px;width:auto;bottom:6px;z-index:6;grid-template-columns:minmax(0,1fr)}.mob #binder .list{border:0;padding-top:60px}.mob #binder .page{padding:14px 14px 22px 34px;background-size:100% 100%;background:linear-gradient(90deg,transparent 21px,var(--red) 21px 22px,transparent 22px)}
@@ -246,6 +260,8 @@ dialog.wide{max-width:min(860px,calc(100vw - 24px))}.shop{display:grid;grid-temp
 <script src="monsters.js"></script>
 <script src="library.js"></script>
 <script src="people.js"></script>
+<script src="stickers.js"></script>
+<script src="stage.js"></script>
 <script src="encounter.js"></script>
 <script src="binder.js"></script>
 <script src="app.js"></script>

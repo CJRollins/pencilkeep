@@ -25,6 +25,7 @@ npm test
 | `tests/binder.test.mjs` | Writing, ordering and linking scenes, undo, and hiding them from players |
 | `tests/library.test.mjs` | Finding monsters, keeping your own, files, reloads and damaged entries |
 | `tests/people.test.mjs` | People's pages, their scenes and minis, undo, damaged entries, and hiding them from players |
+| `tests/stage.test.mjs` | The scene view's layers, dragging, what players see, your own pictures, and phones |
 | `tests/encounter.test.mjs` | Preparing monsters, the difficulty guide and setting them on every kind of map |
 | `tests/play.test.mjs` | Moving, damage, undo, linked maps and travel |
 | `tests/phone.test.mjs` | The phone layout and touch controls |
@@ -40,6 +41,7 @@ runs the checks, does the same and puts the result online. It only runs when som
 ## Easy first changes
 
 - **Add a mini:** copy an entry in `art.js`. It appears in the Minis tray by itself.
+- **Add a sticker or a background for the scene view:** copy an entry in `stickers.js`. It appears in the tray by itself.
 - **Add a starter prop:** see `SAMPLES` in `props.js`.
 - **Add a kind of battle map:** see `sketchBattle` in `maps.js`.
 

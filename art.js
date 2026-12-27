@@ -100,6 +100,10 @@ const LIB = {
   bat: ['Bat', P_.dark, [[STAR, 4.5, both('M82 128Q58 84 6 74Q14 100 4 128Q22 122 32 142Q44 134 54 156Q66 148 80 172Z')], [null, 2.5, both('M80 130Q54 104 6 74M80 136Q52 126 32 142M80 146Q66 144 54 156')], [STAR, 3, both('M88 196L82 220L76 226L90 226L98 200Z')], [STAR, 4.5, 'M72 144Q100 122 128 144Q132 190 100 208Q68 190 72 144Z'], [STAR, 4, both('M70 98L56 42L94 78Z')], [P_.pink, 2, both('M70 84L64 60L84 78Z')], [STAR, 4.5, 'M62 106Q64 74 100 72Q136 74 138 106Q134 140 100 142Q66 140 62 106Z'], [P_.gold, 2.5, twin(82, 102, 8)], [P_.ink, 1, twin(83, 103, 3.4)], [P_.pink, 2.5, 'M92 114Q100 108 108 114L100 122Z'], ['', 2, 'M84 126L116 126L110 129L107 138L103 129L97 129L93 138L90 129Z'], [null, 3, 'M100 212L100 238M84 238L116 238']]],
   rat: ['Small beast', P_.brown, [[P_.pink, 3.5, 'M140 210Q186 220 184 176Q182 150 194 142Q204 168 196 200Q182 238 138 228Z'], [STAR, 4.5, 'M56 176Q64 128 100 124Q138 128 146 178Q152 234 100 236Q50 234 56 176Z'], ['', 2.5, 'M80 172Q100 156 120 172Q124 220 100 224Q76 220 80 172Z'], [P_.pink, 2.5, both('M66 228L52 240L92 240L88 230Z')], [STAR, 3.5, both('M66 162Q52 176 66 190L82 182L78 164Z')], [P_.pink, 2, both('M68 184L64 196L72 190L76 198L80 188Z')], [STAR, 4, twin(58, 66, 25)], [P_.pink, 2.5, twin(58, 68, 15)], [STAR, 4.5, 'M58 100Q62 66 100 64Q138 66 142 100Q134 128 100 146Q66 128 58 100Z'], [P_.ink, 1, twin(82, 96, 5)], [P_.pink, 2.5, oval(100, 132, 7, 6)], ['', 2, 'M95 142L105 142L104 154L96 154Z'], [null, 1.6, both('M86 126L50 118M86 132L52 136')]]],
   zombie: ['Undead', P_.green, [[P_.brown, 3.5, both('M72 176L68 232L56 238L92 238L98 190Z')], [P_.dark, 4, 'M62 122Q100 104 138 122L142 190L132 182L122 200L110 188L100 202L88 188L78 200L68 184L58 192Z'], [null, 2.2, 'M80 136L88 150M118 134L110 148M92 164L108 160'], [STAR, 4, 'M132 124L176 118L178 136L138 148ZM68 124L24 134L26 152L64 148Z'], [STAR, 3, 'M172 116L190 108L186 118L198 118L188 126L196 134L184 134L176 140ZM28 132L10 126L14 136L2 138L12 144L6 152L18 152L28 156Z'], [STAR, 4.5, 'M64 74Q62 28 100 26Q138 28 136 74Q138 96 124 104L120 118Q100 126 80 118L76 104Q62 96 64 74Z'], [P_.dark, 3, 'M64 60Q60 20 98 20Q140 18 137 60Q128 44 118 52Q108 36 96 50Q82 38 64 60Z'], ['', 2.5, oval(84, 72, 11) + oval(116, 72, 8)], [P_.ink, 1, oval(86, 74, 3.4) + oval(114, 73, 3)], [P_.ink, 2.5, 'M82 96Q100 88 118 98Q114 112 100 112Q86 112 82 96Z'], ['', 1.8, 'M88 95L90 102L95 94ZM104 94L108 101L112 96Z'], [null, 2, 'M122 80L132 90M126 90L132 80']]],
+  villager: ['Villager', P_.green, [[P_.brown, 3, 'M78 180L74 230L97 230L100 192L103 230L126 230L122 180Z'], [P_.dark, 3, 'M68 238Q66 226 76 226L98 226L98 239ZM132 238Q134 226 124 226L102 226L102 239Z'], [STAR, 3.5, both('M74 116Q50 124 44 168L62 174Q66 148 80 140Z')], [P_.skin, 3, twin(53, 178, 8.5)], [STAR, 4, 'M70 114Q100 102 130 114L137 194Q100 204 63 194Z'], [P_.brown, 3, 'M66 158Q100 167 134 158L135 169Q100 178 65 169Z'], ['', 2.5, 'M84 108L100 128L116 108Q100 102 84 108Z'], [P_.skin, 3.5, oval(100, 74, 33, 35)], [P_.brown, 3.5, 'M66 76Q58 34 100 34Q142 34 134 76Q130 58 112 54Q92 64 74 57Q68 64 66 76Z'], [P_.ink, 1, twin(89, 78, 3.2)], [null, 2.2, 'M90 92Q100 100 110 92']]],
+  goodwife: ['Village woman', P_.blue, [[STAR, 3.5, both('M74 116Q50 124 44 168L62 174Q66 148 80 140Z')], [P_.skin, 3, twin(53, 178, 8.5)], [STAR, 4, 'M72 114Q100 103 128 114L124 156Q148 200 152 238Q100 248 48 238Q52 200 76 156Z'], ['', 3, 'M80 158Q100 164 120 158Q128 200 125 230Q100 236 75 230Q72 200 80 158Z'], [null, 2, 'M88 172Q86 200 88 222M112 172Q114 200 112 222'], [P_.orange, 3.5, oval(100, 30, 16)], [P_.orange, 3.5, 'M64 92Q56 38 100 38Q144 38 136 92Q130 104 122 104L78 104Q70 104 64 92Z'], [P_.skin, 3.5, oval(100, 74, 33, 35)], [P_.orange, 3.5, 'M66 76Q62 38 100 38Q138 38 134 76Q124 58 100 56Q76 58 66 76Z'], [P_.ink, 1, twin(89, 78, 3.2)], [null, 2.2, 'M90 92Q100 100 110 92']]],
+  elder: ['Village elder', P_.violet, [[P_.brown, 3.5, 'M156 240L152 66Q150 50 164 50Q176 54 170 66L164 64L164 240Z'], [STAR, 3.5, 'M126 116Q150 126 164 158L152 174Q138 152 120 142Z'], [STAR, 3.5, 'M74 116Q50 124 44 168L62 174Q66 148 80 140Z'], [P_.skin, 3, oval(53, 178, 8.5) + oval(159, 168, 8.5)], [STAR, 4, 'M70 114Q100 102 130 114Q142 176 146 238Q100 248 54 238Q58 176 70 114Z'], [null, 2.2, 'M78 200L74 236M122 200L126 236'], [P_.skin, 3.5, oval(100, 74, 33, 35)], ['', 3, 'M68 82Q60 60 72 52L78 78ZM132 82Q140 60 128 52L122 78Z'], ['', 3.5, 'M70 84Q84 92 100 86Q116 92 130 84Q130 126 100 146Q70 126 70 84Z'], [null, 2, 'M88 104Q90 122 98 134M112 104Q110 122 104 134M92 98Q100 102 108 98'], [P_.ink, 1, twin(89, 76, 3.2)], [null, 2.6, 'M80 66Q88 62 95 67M120 66Q112 62 105 67']]],
+  noble: ['Noble', P_.red, [[P_.dark, 4, 'M70 112Q40 172 42 234Q100 246 158 234Q160 172 130 112Z'], [P_.brown, 3, 'M78 180L74 230L97 230L100 192L103 230L126 230L122 180Z'], [P_.dark, 3, 'M68 238Q66 226 76 226L98 226L98 239ZM132 238Q134 226 124 226L102 226L102 239Z'], [STAR, 3.5, both('M74 116Q50 124 44 168L62 174Q66 148 80 140Z')], [P_.skin, 3, twin(53, 178, 8.5)], [STAR, 4, 'M68 114Q100 102 132 114L142 212Q100 224 58 212Z'], ['', 3, 'M88 108Q100 104 112 108L116 216Q100 220 84 216Z'], [P_.gold, 2, oval(100, 150, 4) + oval(100, 172, 4) + oval(100, 194, 4)], [P_.gold, 3, 'M76 112Q100 146 124 112L130 116Q100 160 70 116Z'], [P_.skin, 3.5, oval(100, 74, 33, 35)], [P_.dark, 3, 'M82 90Q92 82 100 88Q108 82 118 90Q108 96 100 92Q92 96 82 90ZM94 102L106 102L100 116Z'], ['', 3, 'M126 46Q152 42 164 10Q138 8 118 36Z'], [STAR, 3.5, 'M70 54Q64 22 102 22Q138 22 130 54Q100 44 70 54Z'], [P_.gold, 3, 'M58 60Q100 40 142 60Q146 68 136 69Q100 54 64 69Q54 68 58 60Z'], [P_.ink, 1, twin(89, 78, 3.2)]]],
   angel: ['Winged being', P_.gold, [['', 4, both('M78 122Q50 92 32 30Q4 60 8 110Q10 160 44 176Q60 178 78 160Z')], [null, 2.2, both('M32 30Q26 90 44 130M12 84Q22 130 50 148M10 122Q28 154 60 164')], [STAR, 4.5, 'M100 108Q72 112 58 238Q100 250 142 238Q128 112 100 108Z'], ['', 3, 'M92 112L108 112L112 242L88 242Z'], [STAR, 3.5, both('M78 118Q54 130 60 160Q74 176 96 168L98 154Q80 154 82 140Z')], [P_.skin, 3, oval(100, 160, 10, 9)], [P_.brown, 3.5, 'M68 84Q62 40 100 38Q138 40 132 84Q130 102 122 104L78 104Q70 102 68 84Z'], [P_.skin, 3, 'M78 66Q100 52 122 66Q124 104 100 108Q76 104 78 66Z'], [P_.ink, 1, twin(90, 82, 3)], [null, 2, 'M92 94Q100 100 108 94'], [P_.gold, 3, 'M66 24Q100 6 134 24Q100 40 66 24ZM76 24Q100 32 124 24Q100 14 76 24Z']]],
 };
 for (const [k, [name, c, art]] of Object.entries(LIB)) FIGS[k] = { name, c, lib: true, art };
@@ -110,17 +114,24 @@ const okColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : PE
 function strokesToPath(p) { const q = new Path2D(); for (let i = 0; i + 1 < p.length; i += 2) i ? q.lineTo(+p[i] || 0, +p[i + 1] || 0) : q.moveTo(+p[i] || 0, +p[i + 1] || 0); if (p.length === 2) q.lineTo((+p[0] || 0) + .5, +p[1] || 0); return q; }
 
 // Draw a figure as a cut-out paper sticker. `own` is an array of {c, w, f, p:[x,y,...]} from the sketch pad.
-function drawCard(key, own, tint) {
-  const cv = document.createElement('canvas'); cv.width = CARD_W; cv.height = CARD_H;
-  const x = cv.getContext('2d'); x.scale(1.28, 1.28); x.lineJoin = x.lineCap = 'round';
-  x.translate(8, 6); x.scale(.92, .955); // room for the cut edge
-  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+// `k` draws it larger, for the scene view.
+function drawCard(key, own, tint, k = 1) {
   const L = own ? own.slice(0, 400).map(s => [s.f ? okColor(s.c) : null, Math.min(30, Math.max(1, +s.w || 3)), strokesToPath(s.p || []), okColor(s.c)])
     : (FIGS[key] || FIGS.knight).art.map(([f, w, d]) => [f === STAR ? okColor(tint || FIGS[key].c) : f, w, new Path2D(d), PEN.ink]);
-  for (const [w, c] of [[21, '#a9abb0'], [17, '#fdfcf7']]) {
+  return cutOut(L, 200, 250, k, own);
+}
+// A sticker of any size from stickers.js.
+const drawSticker = (s, tint, k = 1) => cutOut(s.art.map(([f, w, d]) => [f === STAR ? okColor(tint || s.c) : f, w, new Path2D(d), PEN.ink]), s.w, s.h, k, false, false);
+// Layers of [fill, line width, path, line colour] on a card W x H, with a cut paper edge and, for minis, a tab to stand on.
+function cutOut(L, W, H, k, own, tab = true) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * 1.28 * k); cv.height = Math.round(H * 1.28 * k);
+  const x = cv.getContext('2d'); x.scale(1.28 * k, 1.28 * k); x.lineJoin = x.lineCap = 'round';
+  if (tab) { x.translate(8, 6); x.scale(.92, .955); } else { const s = Math.min((W - 18) / W, (H - 18) / H); x.translate((W - W * s) / 2, (H - H * s) / 2); x.scale(s, s); } // room for the cut edge
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, edge = tab ? [[21, '#a9abb0'], [17, '#fdfcf7']] : [[15, '#a9abb0'], [12, '#fdfcf7']], run = H * .68;
+  for (const [w, c] of edge) {
     x.strokeStyle = x.fillStyle = c;
     for (const [f, lw, p] of L) { x.lineWidth = lw + w; x.stroke(p); if (own || f !== null) x.fill(p); }
-    x.fillRect(58 - w / 6, 236, 84 + w / 3, 14);
+    if (tab) x.fillRect(58 - w / 6, 236, 84 + w / 3, 14);
   }
   for (const [f, w, p, c] of L) {
     if (f !== null) {
@@ -128,7 +139,7 @@ function drawCard(key, own, tint) {
       if (f) {
         x.save(); x.clip(p); x.fillStyle = f; x.globalAlpha = f === PEN.ink ? .9 : .5; x.fill(p);
         x.strokeStyle = f; x.globalAlpha = .55; x.lineWidth = 2.6;
-        for (let i = -250; i < 260; i += 4.4) { x.beginPath(); x.moveTo(i + rnd() * 3, 252); x.quadraticCurveTo(i + 70 + rnd() * 5, 130, i + 170 + rnd() * 3, -4); x.stroke(); }
+        for (let i = -H; i < W + 60; i += 4.4) { x.beginPath(); x.moveTo(i + rnd() * 3, H + 2); x.quadraticCurveTo(i + run * .41 + rnd() * 5, H * .52, i + run + rnd() * 3, -4); x.stroke(); }
         x.restore();
       }
     }
@@ -139,6 +150,6 @@ function drawCard(key, own, tint) {
   }
   // Paper tooth showing through the pigment.
   x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#fdfcf7'; x.globalAlpha = .33;
-  for (let i = 0; i < 1500; i++) x.fillRect(rnd() * 216 - 8, rnd() * 262 - 6, 1.1 + rnd(), 1.1 + rnd());
+  for (let i = 0; i < W * H * .03; i++) x.fillRect(rnd() * (W + 16) - 8, rnd() * (H + 12) - 6, 1.1 + rnd(), 1.1 + rnd());
   return cv;
 }

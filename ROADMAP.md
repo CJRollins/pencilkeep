@@ -45,6 +45,8 @@ Working now:
 - **Encounters:** a prepared group of monsters that you set on the map with one tap, with a difficulty guide.
 - **People:** the villagers, villains and allies of your story, with who they are, what they want, their secrets, their mini
   and the scenes they are in.
+- **Scene view:** a paper stage for social scenes, with a background, furniture behind the people, the people, and things in
+  front of them. One tap shows it to the players without your notes.
 
 Still to come:
 

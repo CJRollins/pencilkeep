@@ -19,6 +19,8 @@ Line numbers match the files as copied on 24 December 2026.
 | [monsters.js](monsters.js) | The 330 creatures of the free 5.5e rules, as data | Made by [tools/make-monsters.mjs](tools/make-monsters.mjs), so don't edit it by hand |
 | [library.js](library.js) | Finding monsters, reading their stats and keeping your own | Showing the same list as a page and as a picker |
 | [people.js](people.js) | The people of the adventure, their minis and their scenes | A link that is stored on one side only |
+| [stickers.js](stickers.js) | Furniture stickers and painted backgrounds for the scene view | Drawing a whole room from a few lines |
+| [stage.js](stage.js) | The scene view: layers, dragging, and what players see | Layers on a flat canvas |
 | [encounter.js](encounter.js) | A scene's monsters, and setting them on its map | Finding clear floor for a whole group |
 | [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
@@ -138,6 +140,16 @@ The library, encounters, shared files and minis on a map all use the same cleane
   and Undo brings the link back.
 - **A person has one mini at a time.** The mini on the map remembers whose it is, so "Set on the map" for another scene moves
   it, wounds and all, instead of making a double.
+
+### 16. The scene view is a flat paper theatre
+[stage.js](stage.js) paints four layers from back to front: background, stickers behind, people, stickers in front.
+
+- **Why flat:** a talking scene needs faces and mood, not distances. A plain canvas also works where the 3D table is slow.
+- **The sheet is always 1600 x 900** in its own units, so a scene looks the same on a phone and a big screen.
+- **A tap finds paper, not boxes.** It checks whether the picture has paper at that spot, so you can pick someone through the gap
+  under a table.
+- **People are linked, not copied.** The sheet only remembers who stands where, so a new picture or name shows up at once.
+- **Your own picture is shrunk before it is saved,** because the browser only gives the whole table about 5 MB.
 
 ## What I would improve
 
