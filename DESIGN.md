@@ -16,6 +16,8 @@ Line numbers match the files as copied on 24 December 2026.
 | [maps.js](maps.js) | Draws random battle maps | Procedural generation |
 | [world.js](world.js) | Hex world map and travel | Hex grid maths |
 | [binder.js](binder.js) | The adventure binder: chapters, scenes, notes and map links | Saving text while it's being typed |
+| [monsters.js](monsters.js) | The 330 creatures of the free 5.5e rules, as data | Made by [tools/make-monsters.mjs](tools/make-monsters.mjs), so don't edit it by hand |
+| [library.js](library.js) | Finding monsters, reading their stats and keeping your own | Showing the same list as a page and as a picker |
 | [encounter.js](encounter.js) | A scene's monsters, and setting them on its map | Finding clear floor for a whole group |
 | [share.js](share.js) | Saving one mini, prop or map to a file, and adding one to a table | One cleaning step used both ways, so files can be trusted |
 | [app.js](app.js) | Everything else: data, sharing, tools, panels | How the pieces connect |
@@ -119,6 +121,14 @@ never drops a prop.
 - **Why:** squares that are close on paper can be on opposite sides of a wall. Walking keeps the group in one place.
 - **Each scene holds a full copy of its monsters' stats,** so changing or removing a mini on a map never alters a prepared fight.
 - **The difficulty guide is a plain function,** `fightLevel()` in [rules.js](rules.js). Its checks use the examples printed in the rules.
+
+### 14. A monster is a mini that isn't on a map yet
+The library, encounters, shared files and minis on a map all use the same cleaned data, from `cleanMini()` in [share.js](share.js).
+
+- **Why:** anything made in one place works in the others with no converting.
+- **Free-rules monsters only remember a name.** Their text is looked up in [monsters.js](monsters.js), so 30 goblins don't store 30 copies of it.
+- **Your own monsters carry their text with them,** so a file you share is complete.
+- **About 20 drawings cover 330 creatures.** A drawing marks some parts with `*`, and those take the creature's colour. One dragon drawing makes all ten kinds.
 
 ## What I would improve
 

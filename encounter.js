@@ -30,19 +30,12 @@ function makeEncounter(x) {
   function clear(id) { const list = onMap(id, mapOf(id)); change(list.map(k => ['tokens', k, null])); toast(`${list.length === 1 ? 'One monster' : list.length + ' monsters'} taken off the map. Undo brings them back.`); }
 
   /* ---------- Choosing monsters ---------- */
-  const same = m => JSON.stringify({ ...m, name: m.name.replace(/ \d+$/, '') });
-  function choices() { // the ones that come with Pencilkeep, then your own from any map
-    const list = Object.entries(FIGS).filter(([, f]) => !f.pc).map(([k, f]) => mini({ k, name: f.name, s: f.size || 1, max: f.hp, c: f.c })), had = new Set(list.map(same)), own = [];
-    for (const t of A.tokens.values()) { if (own.length >= 24 || x.tok('', t).pc) continue; const m = { ...mini(t), name: mini(t).name.replace(/ \d+$/, '') || 'Mini' }, k = same(m); if (!had.has(k)) { had.add(k); own.push(m); } }
-    return [list, own];
-  }
-  const pics = new Map(), pic = m => { const k = m.art || m.k; if (!pics.has(k)) { if (pics.size > 80) pics.clear(); pics.set(k, drawCard(m.k, m.art ? JSON.parse(m.art) : null)); } const from = pics.get(k), cv = el('canvas', { width: 128, height: 160 }); cv.getContext('2d').drawImage(from, 0, 0, 128, 160); return cv; };
+  const same = m => JSON.stringify({ ...m, name: m.name.replace(/ \d+$/, '') }), pic = m => x.library.pic(m);
   function add(id, m) {
-    if (!S.book.has(id)) return; const list = foes(id), i = list.findIndex(f => same(f.m) === same(m)); if (i >= 0) list[i].n = Math.min(MOST, list[i].n + 1); else if (list.length >= 20) return toast('A scene can hold 20 kinds of monster.'); else list.push({ n: 1, m }); store(id, list);
+    if (!S.book.has(id)) return false; const list = foes(id), i = list.findIndex(f => same(f.m) === same(m)); if (i >= 0) list[i].n = Math.min(MOST, list[i].n + 1); else if (list.length >= 20) { toast('A scene can hold 20 kinds of monster.'); return false; } else list.push({ n: 1, m: mini(m) }); store(id, list); return true;
   }
-  function choose(id) {
-    const [std, own] = choices(), grid = l => el('div', { className: 'minis' }, ...l.map(m => el('button', { onclick: () => { dlg.close(); add(id, m); } }, pic(m), m.name)));
-    openDlg(el('h2', { textContent: 'Add a monster' }), grid(std), ...(own.length ? [el('p', { textContent: 'From your maps, with the stats they have now:' }), grid(own)] : []), el('p', { textContent: 'To make your own, set a mini on a map and change it under Stats on its card.' }), el('div', { className: 'row' }, el('button', { textContent: 'Add from a file', onclick: () => share.pickMini(m => add(id, { ...m, pc: false })) }), el('button', { textContent: 'Cancel', onclick: () => dlg.close() })));
+  function choose(id) { // stays open, so a whole group can be gathered in one go
+    openDlg(el('h2', { textContent: 'Add a monster' }), x.library.browse(m => add(id, m))[0], el('div', { className: 'row' }, el('button', { textContent: 'Done', className: 'main', onclick: () => dlg.close() }), el('button', { textContent: 'Add from a file', onclick: () => share.pickMini(m => add(id, { ...m, pc: false })) })));
   }
 
   /* ---------- The part of a scene's page ---------- */
@@ -55,7 +48,7 @@ function makeEncounter(x) {
       const list = foes(id), p = party(), sc = mapOf(id), out = onMap(id, sc).length, k = JSON.stringify([list.map(f => [f.n, f.m]), p, sc, out]); if (k === key) return; key = k; const had = box.contains(document.activeElement) ? document.activeElement.id : '';
       const r = fightLevel(list.map(f => ({ n: f.n, cr: f.m.cr, name: f.m.name })), p.size, p.level);
       const rows = list.map(({ n, m }, i) => { const cr = el('select', { id: `e-cr${i}`, ariaLabel: `Challenge Rating of ${m.name}`, onchange: () => put(i, l => { l[i] = { n, m: { ...m, cr: cr.value } }; }) }, el('option', { value: '', textContent: 'No CR' }), ...[...CR_XP].map(([c, v]) => el('option', { value: c, textContent: `CR ${c}, ${fmt(v)} XP` }))); cr.value = m.cr;
-        return el('li', {}, pic(m), el('div', {}, el('b', { textContent: m.name }), cr), el('div', { className: 'row' }, btn('−', () => put(i, l => { if (n > 1) l[i].n--; else l.splice(i, 1); }), { id: `e-less${i}`, ariaLabel: n > 1 ? `One ${m.name} less` : `Remove ${m.name}` }), el('b', { textContent: n }), btn('+', () => put(i, l => { l[i].n = Math.min(MOST, n + 1); }), { id: `e-more${i}`, ariaLabel: `One ${m.name} more`, disabled: n >= MOST }))); });
+        return el('li', {}, pic(m), el('div', {}, el('button', { type: 'button', className: 'plain', textContent: m.name, title: 'Read its stats', onclick: () => x.library.read(m) }), cr), el('div', { className: 'row' }, btn('−', () => put(i, l => { if (n > 1) l[i].n--; else l.splice(i, 1); }), { id: `e-less${i}`, ariaLabel: n > 1 ? `One ${m.name} less` : `Remove ${m.name}` }), el('b', { textContent: n }), btn('+', () => put(i, l => { l[i].n = Math.min(MOST, n + 1); }), { id: `e-more${i}`, ariaLabel: `One ${m.name} more`, disabled: n >= MOST }))); });
       const box_ = (k, label, max) => { const e = el('input', { type: 'number', id: 'e-' + k, min: 1, max, value: p[k] }); e.onchange = () => { const v = num(e.value, p[k], 1, max) | 0; e.value = v; change([['book', 'title', { ...S.book.get('title'), [k]: v }]]); }; return [el('label', { htmlFor: e.id, textContent: label }), e]; };
       const tips = []; if (r.crowd) tips.push(`That is more than two monsters for each hero. Use some that fall quickly${p.level < 3 ? ', above all at this level' : ''}.`); if (r.strong.length) tips.push(`${r.strong.join(' and ')}: a Challenge Rating above the party's level. One hit could drop a hero.`); if (r.unknown) tips.push(`${r.unknown === 1 ? 'One monster has' : r.unknown + ' monsters have'} no Challenge Rating, so ${r.unknown === 1 ? 'it isn\'t' : 'they aren\'t'} counted.`);
       box.replaceChildren(el('h3', { textContent: 'Encounter' }), ...(list.length ? [el('ul', {}, ...rows)] : [el('p', { textContent: 'No monsters in this scene.' })]), row(btn('Add a monster', () => choose(id), { id: 'e-add', className: list.length ? '' : 'main' })),

@@ -18,7 +18,7 @@ test('sharing one creation', { timeout: 60000 }, async t => {
   assert.deepEqual([mini.v, mini.kind, mini.item.hp, mini.item.max, mini.item.ac, mini.item.cond, mini.item.hid], [1, 'mini', 33, 33, 17, [], false]);
   let was = await p.run(ALL); await offer('pencilkeep-mini-łukasz-b.json'); assert.match(await dlg(), /Łukasz <b>.*33 HP, AC 17/); assert.equal(await p.run(ALL), was, 'looking adds nothing');
   await p.press('Cancel'); assert.equal(await p.run(ALL), was); await offer('pencilkeep-mini-łukasz-b.json'); await add();
-  const two = await get(`vtt.tokens.filter(t => t.name === 'Łukasz <b>').map(t => [t.x, t.z, t.hp, !!t.art])`); assert.equal(two.length, 2); assert.notDeepEqual(two[0].slice(0, 2), two[1].slice(0, 2)); assert.deepEqual(two[1].slice(2), [33, true]); await undoes(was, 'the mini');
+  const two = await get(`['Łukasz <b>', 'Łukasz <b> 2'].map(n => vtt.tokens.find(t => t.name === n)).filter(Boolean).map(t => [t.x, t.z, t.hp, !!t.art])`); assert.equal(two.length, 2); assert.notDeepEqual(two[0].slice(0, 2), two[1].slice(0, 2)); assert.deepEqual(two[1].slice(2), [33, true]); await undoes(was, 'the mini');
 
   // a map with its own prop, onto a table where that letter means something else
   await p.run(`vtt.change([['props', 'A', { name: 'Well', parts: '[{"k":"c","w":12,"d":12,"h":8,"m":1}]', way: 2 }], ['props', 'B', { name: 'Unused', parts: '[{"k":"b"}]', way: 0 }], ['table', 'board', { x: 0, z: 0, w: 20, h: 24 }]]); (d => vtt.change([['map', 'b0', { d: '20A0' + d.slice(4, 88) + '30A0'.repeat(2) + d.slice(96) }]]))(vtt.S.map.get('b0').d); document.getElementById('where').click()`);

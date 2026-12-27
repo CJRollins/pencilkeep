@@ -1,7 +1,7 @@
 'use strict';
 /* The adventure binder: a cover page, chapters, and scenes with text to read aloud, secret notes and a link to where they happen.
    Everything lives in the 'book' collection, one document a page, so undo, saving and files work as for the rest of the table:
-   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o, foes: see encounter.js}. */
+   'title' {name, note}, c... {name, note, o: order} and s... {ch: chapter, name, read, note, at: 'm:<map>' or 'p:<place>', o, foes: see encounter.js}. Your own monsters, k..., are looked after by library.js. */
 function makeBinder(x) {
   const { S, el, num, uid, toast, change } = x, box = document.getElementById('binder'), str = (v, n = 40) => String(v ?? '').slice(0, n), LONG = 12000, AT = /^(m:(main|m[\w-]{3,40})|p:p[\w-]{1,40})$/;
   const B = { on: false }; let page = 'title', built = '', live = [], pend = null, timer = 0, step = null;
@@ -47,6 +47,7 @@ function makeBinder(x) {
   const secret = () => x.solo() ? 'Only you see this. Hidden in Player view.' : 'Hidden in Player view, but other people\'s browsers still receive it.';
   const foot = id => row(btn('Move up', () => move(id, -1), { id: 'b-up' }), btn('Move down', () => move(id, 1), { id: 'b-down' }), btn('Remove', () => remove(id), { id: 'b-cut' }));
   const PAGE = {
+    lib: () => { const [body, show] = x.library.page(); live.push(show); return body; },
     title: () => [tag('Adventure', 'b-name'), field('title', 'name', 'input', { className: 'big', placeholder: 'Name your adventure' }), tag('What it\'s about', 'b-note', secret()), field('title', 'note', 'textarea', { min: 130, placeholder: 'Who is in trouble, who is behind it, and what happens if nobody helps?' }),
       ...(read().length ? [] : [el('p', { textContent: 'An adventure is a few chapters, and each chapter is a few scenes. A scene holds what you read aloud, what only you know, and the map where it happens.' }), row(btn('Add the first chapter', addChapter, { className: 'main' }))])],
     c: id => [tag('Chapter', 'b-name'), field(id, 'name', 'input', { className: 'big', placeholder: 'Name this chapter' }), tag('Secret notes', 'b-note', secret()), field(id, 'note', 'textarea', { min: 160, placeholder: 'What this chapter is for, and how it leads to the next' }), row(btn('Add a scene', () => addScene(id), { className: 'main' })), foot(id)],
@@ -60,14 +61,14 @@ function makeBinder(x) {
     },
   };
   function draw() {
-    if (!B.on) return; if (page !== 'title' && !doc(page)) page = 'title'; const all = read(), kind = page === 'title' ? page : page[0];
-    const key = JSON.stringify([page, kind === 's' ? [doc(page).at, spots(), x.places().map(p => p.map)] : !all.length]);
+    if (!B.on) return; if (page !== 'title' && page !== 'lib' && !doc(page)) page = 'title'; const all = read(), kind = page === 'title' || page === 'lib' ? page : page[0];
+    const key = JSON.stringify([page, kind === 's' ? [doc(page).at, spots(), x.places().map(p => p.map)] : kind === 'title' && !all.length]);
     if (key !== built) { // a page is built once, then kept up to date, so a field being typed in is never replaced
       const had = box.contains(document.activeElement) ? document.activeElement.id : ''; built = key; live = []; box.querySelector('.page').replaceChildren(btn('Contents', () => { flush(); box.dataset.side = 'list'; }, { className: 'back' }), ...PAGE[kind](page)); if (had.startsWith('b-')) document.getElementById(had)?.focus({ preventScroll: true });
     }
     live.forEach(f => f()); const mark = (b, id) => { if (id === page) b.setAttribute('aria-current', 'page'); return b; }, wasOn = document.activeElement?.dataset?.p, y = box.querySelector('.list').scrollTop;
     const go = (id, name, cls) => { const b = mark(btn(name, () => turn(id), { className: cls }), id); b.dataset.p = id; return b; };
-    box.querySelector('.list').replaceChildren(go('title', str(doc('title')?.name, 60).trim() || 'Your adventure', 'cover'), el('ol', {}, ...all.map(c => el('li', {}, c.id ? go(c.id, c.name, 'chap') : el('b', { textContent: c.name }), el('ol', {}, ...c.kids.map(s => { const b = go(s.id, s.name, 'scene'), w = spotName(s.at); if (w) b.append(el('small', { textContent: w })); return el('li', {}, b); })), ...(c.id ? [btn('Add a scene', () => addScene(c.id), { className: 'plus', ariaLabel: `Add a scene to ${c.name}` })] : [])))), btn('Add a chapter', addChapter, { className: 'plus' }));
+    box.querySelector('.list').replaceChildren(go('title', str(doc('title')?.name, 60).trim() || 'Your adventure', 'cover'), go('lib', 'Monsters', 'chap'), el('ol', {}, ...all.map(c => el('li', {}, c.id ? go(c.id, c.name, 'chap') : el('b', { textContent: c.name }), el('ol', {}, ...c.kids.map(s => { const b = go(s.id, s.name, 'scene'), w = spotName(s.at); if (w) b.append(el('small', { textContent: w })); return el('li', {}, b); })), ...(c.id ? [btn('Add a scene', () => addScene(c.id), { className: 'plus', ariaLabel: `Add a scene to ${c.name}` })] : [])))), btn('Add a chapter', addChapter, { className: 'plus' }));
     box.querySelector('.list').scrollTop = y; if (wasOn) [...box.querySelectorAll('[data-p]')].find(b => b.dataset.p === wasOn)?.focus({ preventScroll: true });
   }
   function turn(id, focus) { flush(); page = id; box.dataset.side = 'page'; draw(); box.querySelector('.page').scrollTop = 0; if (focus) { const e = document.getElementById(focus); e?.focus(); e?.select(); } }

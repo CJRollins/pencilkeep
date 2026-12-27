@@ -9,7 +9,7 @@ function makeShare(x) {
   const bad = why => { throw Object.assign(Error(why), { told: true }); };
 
   /* ---------- Cleaning ---------- */
-  const STATS = ['name', 'k', 's', 'max', 'c', 'pc', 'ac', 'sp', 'fly', 'climb', 'pb', 'ab', 'sv', 'ini', 'atk', 'cr'];
+  const STATS = ['name', 'k', 's', 'max', 'c', 'pc', 'ac', 'sp', 'fly', 'climb', 'pb', 'ab', 'sv', 'ini', 'atk', 'cr', 'sb', 'note'];
   function cleanArt(str) {
     let a = []; try { a = JSON.parse(str); } catch { }
     a = (Array.isArray(a) ? a : []).slice(0, 400).map(obj).map(s => ({ c: okColor(s.c), w: num(s.w, 3, 1, 30), f: s.f ? 1 : 0, p: nums(s.p, 20000) })).filter(s => s.p.length > 1);
@@ -77,7 +77,7 @@ function makeShare(x) {
     list.sort((a, b) => a[2] - b[2]); return list.find(([q, z]) => clear(q, z, s, full)) || list.find(([q, z]) => q + s <= X + W && z + s <= Z + H);
   }
   const ADD = {
-    mini({ item }) { if (x.world.on) x.atlas(false); const [q, z] = freeSpot(item.s), id = uid(); x.change([['tokens', id, { ...item, x: q, z }]]); x.choose(id); toast(`${item.name} joins the map. Undo takes it off again.`); },
+    mini({ item }) { if (x.world.on) x.atlas(false); const [q, z] = freeSpot(item.s), id = uid(), names = new Set(x.tokens().map(t => t.name)); let name = item.name; for (let i = 2; names.has(name); i++) name = `${item.name.slice(0, 36)} ${i}`; item = { ...item, name }; x.change([['tokens', id, { ...item, x: q, z }]]); x.choose(id); toast(`${item.name} joins the map. Undo takes it off again.`); },
     prop({ item }) { const f = fit([['A', item]]); if (f.lost) return toast('Your tray is full. Throw one of your own props away first.'); if (f.docs.length) x.change(f.docs); if (x.world.on) x.atlas(false); x.take(f.to.A); toast(f.docs.length ? `${item.name} is in your props tray. Tap a square to set it down.` : `You already have ${item.name}. Tap a square to set it down.`); },
     map({ name, item }) {
       const id = 'm' + uid(), f = fit(item.props), at = (c, k, v) => [c, id + '~' + k, v], d = s => s.replace(/(..)(.)(.)/gs, (m, a, p, b) => a + (LETTER.test(p) ? f.to[p] || '.' : p) + b);
@@ -97,7 +97,7 @@ function makeShare(x) {
   }
   const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
   const LOOK = {
-    mini: ({ item: t }) => [drawCard(t.k, t.art ? JSON.parse(t.art) : null), [`${t.pc ? 'Player character' : 'Monster or other character'}. ${t.max} HP, AC ${t.ac}, Speed ${t.sp} ft${t.fly ? `, Fly ${t.fly} ft` : ''}${t.cr ? `, CR ${t.cr}` : ''}.`, ABIL.map((a, i) => `${a} ${t.ab[i]}`).join(', '), ...parseAttacks(t.atk).slice(0, 6).map(w => `${w.name}: ${sgn(w.hit)}, ${w.dmg}`), 'It will stand near the middle of your view.'], 'Add to this map'],
+    mini: ({ item: t }) => [drawCard(t.k, t.art ? JSON.parse(t.art) : null, t.c), [`${t.pc ? 'Player character' : 'Monster or other character'}. ${t.max} HP, AC ${t.ac}, Speed ${t.sp} ft${t.fly ? `, Fly ${t.fly} ft` : ''}${t.cr ? `, CR ${t.cr}` : ''}.`, ABIL.map((a, i) => `${a} ${t.ab[i]}`).join(', '), ...parseAttacks(t.atk).slice(0, 6).map(w => `${w.name}: ${sgn(w.hit)}, ${w.dmg}`), 'It will stand near the middle of your view.'], 'Add to this map'],
     prop: ({ item: p }) => { const P = parseParts(p.parts), f = fit([['A', p]]); return [Shop.pic('own' + p.parts, g => { g.x = q => [q[0] + .5, q[1], q[2] + .5]; drawParts(g, P); }, spread(P)), [`${count(P.length, 'shape')}. When a mini moves through it: ${WAYS[p.way][1].toLowerCase()}.`, f.lost ? 'Your tray holds 36 of your own props and is full. Throw one away first.' : f.docs.length ? 'It goes in your props tray.' : 'You already have this one.'], f.docs.length || f.lost ? 'Add to my props' : 'Pick it from my props', !!f.lost]; },
     map: ({ item: m }) => { const who = new Map(), f = fit(m.props); for (const t of m.minis) who.set(t.name, (who.get(t.name) || 0) + 1); return [mapPic(m), [`${m.board.w} × ${m.board.h} squares.`, m.minis.length ? `${count(m.minis.length, 'mini')}: ${[...who].slice(0, 8).map(([n, c]) => c > 1 ? `${c} × ${n}` : n).join(', ')}${who.size > 8 ? ' and others' : ''}.` : 'No minis.',
       ...(m.props.length ? [`Homemade props: ${m.props.map(p => p[1].name).slice(0, 8).join(', ')}.`] : []), ...(m.map.some(([, v]) => v.d.match(/..../g).some(s => /[4-7c-f]/.test(s[3]))) || m.minis.some(t => t.hid) ? ['Some of it is hidden from players.'] : []), ...(f.lost ? [`Your props tray is full, so ${count(f.lost, 'prop')} will be left out.`] : []), 'It becomes a new map. Your other maps stay as they are.'], 'Add to my maps']; },
@@ -110,5 +110,5 @@ function makeShare(x) {
   let want = null; const input = el('input', { type: 'file', accept: '.json,application/json', hidden: true, id: 'addfile', onchange: async () => {
     const f = input.files[0]; if (!f) return; let j = null; try { if (f.size < 8e6) j = JSON.parse(await f.text()); } catch { } input.value = ''; const f_ = want; want = null; if (!f_) return open(j); try { const c = clean(j); if (c.kind !== 'mini') bad('Choose a file that holds a mini.'); f_(c.item); } catch (e) { toast(e.told ? e.message : 'That file could not be read.'); }
   } }); document.body.append(input);
-  return { give, open, saveMini, saveProp, saveMap, cleanMini, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
+  return { give, open, put: m => ADD.mini({ item: cleanMini(m) }), saveItem: m => save('mini', m.name, m), saveMini, saveProp, saveMap, cleanMini, clear, pick: () => { want = null; dlg.close(); input.click(); }, pickMini: f => { want = f; dlg.close(); input.click(); } };
 }
